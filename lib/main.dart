@@ -40,7 +40,7 @@ void main() async {
 
   try {
     await LocationService.startLocationTracking(
-      onSignificantLocationChange: PrayerService.calculatePrayerTimes,
+      onSignificantLocationChange: PrayerService.refreshForLocationChange,
     );
   } catch (_) {}
 
@@ -80,7 +80,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
   int _lastNonReaderIndex = 0;
   int _quranReaderSession = 0;
@@ -119,6 +119,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _notificationPayloadSubscription =
         NotificationService.notificationPayloadStream.listen(
       _handleNotificationPayload,
@@ -135,8 +136,27 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _notificationPayloadSubscription?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_refreshPrayerDataAfterResume());
+    }
+  }
+
+  Future<void> _refreshPrayerDataAfterResume() async {
+    try {
+      await PrayerService.refreshPrayerData(forceLocation: false);
+      await LocationService.startLocationTracking(
+        onSignificantLocationChange: PrayerService.refreshForLocationChange,
+      );
+      if (!mounted) return;
+      setState(() {});
+    } catch (_) {}
   }
 
   Widget _buildScreen(int index) {
