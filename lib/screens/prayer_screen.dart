@@ -30,6 +30,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
   bool _alertsEnabled = true;
   AdhanAlertMode _selectedMode = AdhanAlertMode.fullAdhan;
+  AsrCalculation _asrCalculation = AsrCalculation.standard;
   Map<String, bool> _prayerToggles = <String, bool>{};
 
   @override
@@ -65,6 +66,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   void _loadSettingsFromService() {
     _alertsEnabled = PrayerService.adhanAlertsEnabled;
     _selectedMode = PrayerService.adhanMode;
+    _asrCalculation = PrayerService.asrCalculation;
     _prayerToggles = PrayerService.enabledPrayerAlerts;
   }
 
@@ -126,6 +128,20 @@ class _PrayerScreenState extends State<PrayerScreen> {
     setState(() => _updating = false);
   }
 
+  Future<void> _selectAsrCalculation(AsrCalculation calculation) async {
+    setState(() {
+      _asrCalculation = calculation;
+      _updating = true;
+    });
+    await PrayerService.setAsrCalculation(calculation);
+    _loadSettingsFromService();
+    if (!mounted) return;
+    setState(() {
+      _updating = false;
+      _now = DateTime.now();
+    });
+  }
+
   Future<void> _togglePrayer(String prayerName, bool enabled) async {
     setState(() {
       _prayerToggles[prayerName] = enabled;
@@ -152,8 +168,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final prayerTimesData = PrayerService.currentPrayerTimes;
     final nextPrayer = prayerTimesData?.getNextPrayer(now: _now);
     final currentPrayer = prayerTimesData?.getCurrentPrayer(now: _now);
-    final schedule = prayerTimesData?.getAllPrayerTimes(now: _now) ?? const <PrayerTimeInfo>[];
-    final timeUntilNext = prayerTimesData?.timeUntilNextPrayer(now: _now) ?? Duration.zero;
+    final schedule = prayerTimesData?.getAllPrayerTimes(now: _now) ??
+        const <PrayerTimeInfo>[];
+    final timeUntilNext =
+        prayerTimesData?.timeUntilNextPrayer(now: _now) ?? Duration.zero;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -203,7 +221,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Prayer Times', style: Theme.of(context).textTheme.headlineSmall),
+              Text('Prayer Times',
+                  style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
                 'A cleaner daily rhythm with the current prayer, next prayer, qibla, and alerts in one place.',
@@ -282,7 +301,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ? 'Refresh location and prayer access to continue.'
                   : '${AppFormatters.formatTime(nextPrayer.time)} • starts in $countdown',
               key: ValueKey<String>(
-                nextPrayer == null ? 'prayer-empty' : '${nextPrayer.name}-$countdown',
+                nextPrayer == null
+                    ? 'prayer-empty'
+                    : '${nextPrayer.name}-$countdown',
               ),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.88),
@@ -379,7 +400,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Daily Schedule', style: Theme.of(context).textTheme.titleLarge),
+                      Text('Daily Schedule',
+                          style: Theme.of(context).textTheme.titleLarge),
                       const SizedBox(height: 4),
                       Text(
                         'The current prayer anchors the day while the next pause stays gently highlighted.',
@@ -439,7 +461,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
     PrayerTimeInfo prayer, {
     required bool isLast,
   }) {
-    final hasPassed = prayer.time.isBefore(_now) && !prayer.isCurrent && !prayer.isNext;
+    final hasPassed =
+        prayer.time.isBefore(_now) && !prayer.isCurrent && !prayer.isNext;
     final accentColor = prayer.isCurrent
         ? AppColors.gold
         : prayer.isNext
@@ -528,16 +551,18 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       children: [
                         Text(
                           prayer.name,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: AppColors.ink,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: AppColors.ink,
+                                  ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           _statusLabel(prayer, hasPassed),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.slate,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.slate,
+                                  ),
                         ),
                       ],
                     ),
@@ -626,7 +651,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 260),
                     curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: aligned
                           ? AppColors.emerald.withValues(alpha: 0.10)
@@ -662,9 +688,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     runSpacing: 10,
                     alignment: WrapAlignment.center,
                     children: [
-                      _InfoPill(label: 'Heading ${_heading.toStringAsFixed(0)}°'),
-                      _InfoPill(label: 'Qibla ${qiblaDirection.toStringAsFixed(0)}°'),
-                      _InfoPill(label: aligned ? 'Aligned' : '${offset.abs().toStringAsFixed(0)}° off'),
+                      _InfoPill(
+                          label: 'Heading ${_heading.toStringAsFixed(0)}°'),
+                      _InfoPill(
+                          label: 'Qibla ${qiblaDirection.toStringAsFixed(0)}°'),
+                      _InfoPill(
+                          label: aligned
+                              ? 'Aligned'
+                              : '${offset.abs().toStringAsFixed(0)}° off'),
                     ],
                   ),
                 ],
@@ -688,6 +719,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
       (option) => option.mode == _selectedMode,
       orElse: () => PrayerService.adhanAlertOptions.first,
     );
+    final selectedAsrOption = PrayerService.asrCalculationOptions.firstWhere(
+      (option) => option.calculation == _asrCalculation,
+      orElse: () => PrayerService.asrCalculationOptions.first,
+    );
 
     final orderedToggles = _orderedPrayerToggles();
 
@@ -702,13 +737,54 @@ class _PrayerScreenState extends State<PrayerScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Prayer Alerts', style: Theme.of(context).textTheme.titleLarge),
+            Text('Prayer Alerts',
+                style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               'Quiet, configurable reminders that stay easy to understand.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Asr calculation',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(
+                    selectedAsrOption.subtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 12),
+                  SegmentedButton<AsrCalculation>(
+                    showSelectedIcon: false,
+                    segments: PrayerService.asrCalculationOptions
+                        .map(
+                          (option) => ButtonSegment<AsrCalculation>(
+                            value: option.calculation,
+                            label: Text(option.title),
+                          ),
+                        )
+                        .toList(),
+                    selected: <AsrCalculation>{_asrCalculation},
+                    onSelectionChanged: _updating
+                        ? null
+                        : (selection) {
+                            if (selection.isNotEmpty) {
+                              _selectAsrCalculation(selection.first);
+                            }
+                          },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -869,7 +945,7 @@ class _HeroBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Colors.white.withValues(alpha: 0.86),
               fontWeight: FontWeight.w600,
             ),

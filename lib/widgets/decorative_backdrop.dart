@@ -14,9 +14,9 @@ class DecorativeBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Positioned.fill(
+        const Positioned.fill(
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -34,7 +34,7 @@ class DecorativeBackdrop extends StatelessWidget {
           right: -30,
           child: _GlowOrb(
             size: 220,
-            color: AppColors.emerald.withOpacity(0.10),
+            color: AppColors.emerald.withValues(alpha: 0.10),
           ),
         ),
         Positioned(
@@ -42,7 +42,7 @@ class DecorativeBackdrop extends StatelessWidget {
           left: -70,
           child: _GlowOrb(
             size: 170,
-            color: AppColors.gold.withOpacity(0.10),
+            color: AppColors.gold.withValues(alpha: 0.10),
           ),
         ),
         Positioned(
@@ -50,7 +50,7 @@ class DecorativeBackdrop extends StatelessWidget {
           right: -40,
           child: _GlowOrb(
             size: 240,
-            color: AppColors.moss.withOpacity(0.10),
+            color: AppColors.moss.withValues(alpha: 0.10),
           ),
         ),
         SafeArea(child: child),
@@ -79,7 +79,7 @@ class _GlowOrb extends StatelessWidget {
           gradient: RadialGradient(
             colors: [
               color,
-              color.withOpacity(0.45),
+              color.withValues(alpha: 0.45),
               Colors.transparent,
             ],
           ),

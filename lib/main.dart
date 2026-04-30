@@ -38,6 +38,12 @@ void main() async {
   } catch (_) {}
 
   try {
+    await LocationService.startBackgroundTracking(
+      onSignificantLocationChange: PrayerService.calculatePrayerTimes,
+    );
+  } catch (_) {}
+
+  try {
     await QuranService.initialize();
   } catch (_) {}
 
@@ -206,7 +212,8 @@ class _MainScreenState extends State<MainScreen> {
                       ),
                     ),
                   )
-                : const SizedBox.shrink(key: ValueKey<String>('main-nav-hidden')),
+                : const SizedBox.shrink(
+                    key: ValueKey<String>('main-nav-hidden')),
           );
         },
       ),

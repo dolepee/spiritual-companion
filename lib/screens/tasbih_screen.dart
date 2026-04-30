@@ -8,13 +8,27 @@ import '../services/vibration_service.dart';
 import '../widgets/decorative_backdrop.dart';
 
 class TasbihScreen extends StatefulWidget {
-  const TasbihScreen({super.key});
+  const TasbihScreen({
+    super.key,
+    this.initialDhikr,
+    this.initialTargetCount,
+    this.sessionKey,
+    this.sessionTitle,
+    this.onSessionComplete,
+  });
+
+  final String? initialDhikr;
+  final int? initialTargetCount;
+  final String? sessionKey;
+  final String? sessionTitle;
+  final Future<void> Function()? onSessionComplete;
 
   @override
   State<TasbihScreen> createState() => _TasbihScreenState();
 }
 
-class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMixin {
+class _TasbihScreenState extends State<TasbihScreen>
+    with TickerProviderStateMixin {
   static const int _dailyGoalRounds = 3;
 
   int _count = 0;
@@ -30,6 +44,17 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
   late final AnimationController _animationController;
   late final Animation<double> _scaleAnimation;
   Timer? _completionTimer;
+
+  bool get _isAdhkarSession => widget.sessionKey != null;
+  String get _countKey => _isAdhkarSession
+      ? 'tasbih_session_${widget.sessionKey}_count'
+      : 'tasbih_count';
+  String get _targetKey => _isAdhkarSession
+      ? 'tasbih_session_${widget.sessionKey}_target_count'
+      : 'tasbih_target_count';
+  String get _dhikrKey => _isAdhkarSession
+      ? 'tasbih_session_${widget.sessionKey}_selected_dhikr'
+      : 'tasbih_selected_dhikr';
 
   final List<String> _commonDhikr = <String>[
     'سُبْحَانَ اللَّهِ',
@@ -66,27 +91,33 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     final todayKey = _dateKey(DateTime.now());
-    final storedLastCompletion = prefs.getString('tasbih_last_completion_date') ?? '';
-    final storedDailyRounds = prefs.getInt('tasbih_daily_completed_rounds') ?? 0;
+    final storedLastCompletion =
+        prefs.getString('tasbih_last_completion_date') ?? '';
+    final storedDailyRounds =
+        prefs.getInt('tasbih_daily_completed_rounds') ?? 0;
 
     setState(() {
-      _count = prefs.getInt('tasbih_count') ?? 0;
+      _count = prefs.getInt(_countKey) ?? 0;
       _totalCount = prefs.getInt('tasbih_total_count') ?? 0;
-      _targetCount = prefs.getInt('tasbih_target_count') ?? 33;
-      _selectedDhikr = prefs.getString('tasbih_selected_dhikr') ?? _commonDhikr.first;
+      _targetCount =
+          prefs.getInt(_targetKey) ?? widget.initialTargetCount ?? 33;
+      _selectedDhikr = prefs.getString(_dhikrKey) ??
+          widget.initialDhikr ??
+          _commonDhikr.first;
       _completedRounds = prefs.getInt('tasbih_completed_rounds') ?? 0;
       _currentStreak = prefs.getInt('tasbih_current_streak') ?? 0;
       _lastCompletionDate = storedLastCompletion;
-      _dailyCompletedRounds = storedLastCompletion == todayKey ? storedDailyRounds : 0;
+      _dailyCompletedRounds =
+          storedLastCompletion == todayKey ? storedDailyRounds : 0;
     });
   }
 
   Future<void> _saveSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('tasbih_count', _count);
+    await prefs.setInt(_countKey, _count);
     await prefs.setInt('tasbih_total_count', _totalCount);
-    await prefs.setInt('tasbih_target_count', _targetCount);
-    await prefs.setString('tasbih_selected_dhikr', _selectedDhikr);
+    await prefs.setInt(_targetKey, _targetCount);
+    await prefs.setString(_dhikrKey, _selectedDhikr);
     await prefs.setInt('tasbih_completed_rounds', _completedRounds);
     await prefs.setInt('tasbih_daily_completed_rounds', _dailyCompletedRounds);
     await prefs.setInt('tasbih_current_streak', _currentStreak);
@@ -133,7 +164,8 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
         _dailyCompletedRounds += 1;
       } else {
         _dailyCompletedRounds = 1;
-        _currentStreak = _lastCompletionDate == yesterdayKey ? _currentStreak + 1 : 1;
+        _currentStreak =
+            _lastCompletionDate == yesterdayKey ? _currentStreak + 1 : 1;
         _lastCompletionDate = todayKey;
       }
       _count = 0;
@@ -142,6 +174,7 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
 
     VibrationService.vibrateHeavy();
     await _saveSettings();
+    await widget.onSessionComplete?.call();
     _completionTimer = Timer(const Duration(milliseconds: 1500), () {
       if (!mounted) return;
       setState(() => _justCompletedRound = false);
@@ -150,9 +183,11 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          _dailyCompletedRounds >= _dailyGoalRounds
-              ? 'Round complete. Daily goal reached.'
-              : 'Round complete. $_dailyCompletedRounds of $_dailyGoalRounds daily rounds finished.',
+          _isAdhkarSession
+              ? 'Adhkar count complete. Progress saved.'
+              : _dailyCompletedRounds >= _dailyGoalRounds
+                  ? 'Round complete. Daily goal reached.'
+                  : 'Round complete. $_dailyCompletedRounds of $_dailyGoalRounds daily rounds finished.',
         ),
       ),
     );
@@ -164,6 +199,11 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
   }
 
   Future<void> _resetAll() async {
+    if (_isAdhkarSession) {
+      await _resetCount();
+      return;
+    }
+
     setState(() {
       _count = 0;
       _totalCount = 0;
@@ -188,7 +228,8 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final progress = _count / _targetCount;
-    final goalProgress = (_dailyCompletedRounds / _dailyGoalRounds).clamp(0.0, 1.0);
+    final goalProgress =
+        (_dailyCompletedRounds / _dailyGoalRounds).clamp(0.0, 1.0);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -221,7 +262,8 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
         Text('Tasbih', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 4),
         Text(
-          'A calmer counter with daily goals, streaks, and gentle feedback.',
+          widget.sessionTitle ??
+              'A calmer counter with daily goals, streaks, and gentle feedback.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -438,7 +480,10 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
                               child: Text(
                                 '$_count',
                                 key: ValueKey<int>(_count),
-                                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .displaySmall
+                                    ?.copyWith(
                                       color: Colors.white,
                                     ),
                               ),
@@ -449,8 +494,12 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
                               child: Text(
                                 statusLabel,
                                 key: ValueKey<String>(statusLabel),
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      color: Colors.white.withValues(alpha: 0.92),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.92),
                                     ),
                               ),
                             ),
@@ -460,8 +509,12 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
                               child: Text(
                                 statusDetail,
                                 key: ValueKey<String>(statusDetail),
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Colors.white.withValues(alpha: 0.78),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.78),
                                     ),
                               ),
                             ),
@@ -492,7 +545,8 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
               runSpacing: 10,
               alignment: WrapAlignment.center,
               children: [
-                _SessionPill(label: 'Today $_dailyCompletedRounds/$_dailyGoalRounds'),
+                _SessionPill(
+                    label: 'Today $_dailyCompletedRounds/$_dailyGoalRounds'),
                 _SessionPill(label: 'Lifetime $_totalCount'),
                 const _SessionPill(label: 'Long press to undo'),
               ],
@@ -515,10 +569,13 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Session setup', style: Theme.of(context).textTheme.titleLarge),
+            Text('Session setup',
+                style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              'Choose the remembrance, set the round target, and stay aware of your spiritual momentum.',
+              _isAdhkarSession
+                  ? 'This counter is linked to your adhkar and resumes from the saved count.'
+                  : 'Choose the remembrance, set the round target, and stay aware of your spiritual momentum.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
@@ -543,7 +600,8 @@ class _TasbihScreenState extends State<TasbihScreen> with TickerProviderStateMix
               }).toList(),
             ),
             const SizedBox(height: 18),
-            Text('Round target', style: Theme.of(context).textTheme.titleMedium),
+            Text('Round target',
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             Wrap(
               spacing: 10,

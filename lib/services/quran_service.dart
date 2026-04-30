@@ -44,7 +44,8 @@ class QuranService {
   static String _selectedFontId = 'amiri';
   static String _selectedReciterId = 'alafasy';
   static final Set<int> _bookmarkedPages = <int>{};
-  static final ValueNotifier<bool> _readerChromeVisible = ValueNotifier<bool>(true);
+  static final ValueNotifier<bool> _readerChromeVisible =
+      ValueNotifier<bool>(true);
 
   static const List<QuranFontOption> fontOptions = [
     QuranFontOption(
@@ -101,7 +102,8 @@ class QuranService {
   static int get currentPage => _currentPage;
   static bool get isAudioPlaying => _isAudioPlaying;
   static int? get playingSurah => _playingSurah;
-  static Stream<PlayerState> get playerStateStream => _audioPlayer.playerStateStream;
+  static Stream<PlayerState> get playerStateStream =>
+      _audioPlayer.playerStateStream;
   static Stream<Duration> get positionStream => _audioPlayer.positionStream;
   static Stream<Duration?> get durationStream => _audioPlayer.durationStream;
   static Set<int> get bookmarkedPages => Set<int>.from(_bookmarkedPages);
@@ -136,7 +138,8 @@ class QuranService {
 
   static Future<void> loadQuranData() async {
     try {
-      final String jsonString = await rootBundle.loadString('assets/quran.json');
+      final String jsonString =
+          await rootBundle.loadString('assets/quran.json');
       final Map<String, dynamic> jsonData = json.decode(jsonString);
       _quranData = QuranData.fromJson(jsonData);
     } catch (e) {
@@ -216,8 +219,8 @@ class QuranService {
     if (_quranData == null) return '';
 
     try {
-      final surah = _quranData!.surahs
-          .firstWhere((s) => s.number == surahNumber);
+      final surah =
+          _quranData!.surahs.firstWhere((s) => s.number == surahNumber);
       return surah.englishName;
     } catch (e) {
       return '';
@@ -298,10 +301,7 @@ class QuranService {
   }
 
   static int getNextUnreadPage() {
-    if (_currentPage < getTotalPages()) {
-      return _currentPage + 1;
-    }
-    return 1;
+    return _currentPage.clamp(1, getTotalPages());
   }
 
   static int? getPrimarySurahForPage(int pageNumber) {
@@ -314,7 +314,8 @@ class QuranService {
     try {
       final prefs = await SharedPreferences.getInstance();
       _selectedFontId = prefs.getString(_fontKey) ?? fontOptions.first.id;
-      _selectedReciterId = prefs.getString(_reciterKey) ?? reciterOptions.first.id;
+      _selectedReciterId =
+          prefs.getString(_reciterKey) ?? reciterOptions.first.id;
     } catch (error) {
       if (kDebugMode) {
         print('Error loading Quran preferences: $error');

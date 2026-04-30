@@ -61,7 +61,9 @@ class PrayerTimesList extends StatelessWidget {
     if (isNextPrayer) {
       rowColor = Theme.of(context).colorScheme.primaryContainer;
     } else if (hasPassed) {
-      rowColor = Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5);
+      rowColor = Theme.of(
+        context,
+      ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
     } else {
       rowColor = Colors.transparent;
     }
@@ -83,13 +85,16 @@ class PrayerTimesList extends StatelessWidget {
                   _getPrayerIcon(prayerInfo.name),
                   color: isNextPrayer
                       ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                      : Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   prayerInfo.name,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: isNextPrayer ? FontWeight.bold : FontWeight.normal,
+                        fontWeight:
+                            isNextPrayer ? FontWeight.bold : FontWeight.normal,
                         color: isNextPrayer
                             ? Theme.of(context).colorScheme.primary
                             : Theme.of(context).colorScheme.onSurface,
@@ -100,7 +105,8 @@ class PrayerTimesList extends StatelessWidget {
             Text(
               '${prayerInfo.time.hour.toString().padLeft(2, '0')}:${prayerInfo.time.minute.toString().padLeft(2, '0')}',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: isNextPrayer ? FontWeight.bold : FontWeight.normal,
+                    fontWeight:
+                        isNextPrayer ? FontWeight.bold : FontWeight.normal,
                     color: isNextPrayer
                         ? Theme.of(context).colorScheme.primary
                         : Theme.of(context).colorScheme.onSurface,

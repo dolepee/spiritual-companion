@@ -21,6 +21,14 @@ class NotificationService {
     'Isha': 1105,
   };
 
+  static const Map<String, int> _postPrayerQuranNotificationIds = {
+    'Fajr': 2101,
+    'Dhuhr': 2102,
+    'Asr': 2103,
+    'Maghrib': 2104,
+    'Isha': 2105,
+  };
+
   static const AndroidNotificationChannel _prayerDefaultChannel =
       AndroidNotificationChannel(
     'prayer_notifications_default',
@@ -86,8 +94,8 @@ class NotificationService {
 
     await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
-    final androidPlugin = flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
+    final androidPlugin =
+        flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
 
     await androidPlugin?.requestNotificationsPermission();
@@ -185,6 +193,61 @@ class NotificationService {
     }
   }
 
+  static Future<void> schedulePostPrayerQuranReminders({
+    required List<PrayerTimeInfo> prayerTimes,
+    Duration delay = const Duration(minutes: 5),
+  }) async {
+    final plugin = _plugin;
+    if (plugin == null) return;
+
+    await cancelPostPrayerQuranReminders();
+    final now = tz.TZDateTime.now(tz.local);
+
+    for (final prayerInfo in prayerTimes) {
+      final reminderTime = prayerInfo.time.add(delay);
+      final scheduleTime = tz.TZDateTime.from(reminderTime, tz.local);
+      if (!scheduleTime.isAfter(now)) {
+        continue;
+      }
+
+      final notificationId = _postPrayerQuranNotificationIds[prayerInfo.name] ??
+          (2100 + prayerInfo.name.hashCode.abs() % 1000);
+
+      await plugin.zonedSchedule(
+        notificationId,
+        'Quran after ${prayerInfo.name}',
+        'Read one page now and continue from your saved place.',
+        scheduleTime,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'quran_reminders',
+            'Quran Reminders',
+            channelDescription: 'Reminders for Quran reading',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: 'quran-after-prayer:${prayerInfo.name}',
+      );
+    }
+  }
+
+  static Future<void> cancelPostPrayerQuranReminders() async {
+    final plugin = _plugin;
+    if (plugin == null) return;
+
+    for (final notificationId in _postPrayerQuranNotificationIds.values) {
+      await plugin.cancel(notificationId);
+    }
+  }
+
   static Future<void> scheduleFridayReminders() async {
     final plugin = _plugin;
     if (plugin == null) return;
@@ -219,14 +282,17 @@ class NotificationService {
     );
   }
 
-  static Future<void> showQuranReminder(int pageNumber) async {
+  static Future<void> showQuranReminder(
+    int pageNumber, {
+    String? prayerName,
+  }) async {
     final plugin = _plugin;
     if (plugin == null) return;
 
     await plugin.show(
       2002,
-      'Continue Reading Quran',
-      'Continue from page $pageNumber of the Holy Quran',
+      prayerName == null ? 'Continue Reading Quran' : 'Quran after $prayerName',
+      'Read one page from page $pageNumber of the Holy Quran.',
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'quran_reminders',

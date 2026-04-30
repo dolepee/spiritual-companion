@@ -18,6 +18,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late bool _hapticsEnabled;
   late bool _alertsEnabled;
   late AdhanAlertMode _adhanMode;
+  late AsrCalculation _asrCalculation;
   late String _selectedFontId;
   late String _selectedReciterId;
 
@@ -31,6 +32,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _hapticsEnabled = AppPreferencesService.hapticsEnabled;
     _alertsEnabled = PrayerService.adhanAlertsEnabled;
     _adhanMode = PrayerService.adhanMode;
+    _asrCalculation = PrayerService.asrCalculation;
     _selectedFontId = QuranService.selectedFontOption.id;
     _selectedReciterId = QuranService.selectedReciterOption.id;
   }
@@ -53,6 +55,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await PrayerService.setAdhanMode(mode);
     if (mounted) {
       setState(() => _adhanMode = mode);
+    }
+  }
+
+  Future<void> _setAsrCalculation(AsrCalculation calculation) async {
+    await PrayerService.setAsrCalculation(calculation);
+    if (mounted) {
+      setState(() => _asrCalculation = calculation);
     }
   }
 
@@ -129,10 +138,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.emerald.withOpacity(0.10),
+                    color: AppColors.emerald.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Icon(Icons.tune_rounded, color: AppColors.emerald),
+                  child:
+                      const Icon(Icons.tune_rounded, color: AppColors.emerald),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -156,7 +166,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 20),
             Row(
               children: [
-                _StatPill(label: 'Current Page', value: '${QuranService.currentPage}'),
+                _StatPill(
+                    label: 'Current Page',
+                    value: '${QuranService.currentPage}'),
                 const SizedBox(width: 10),
                 _StatPill(label: 'Bookmarks', value: '$bookmarks'),
                 const SizedBox(width: 10),
@@ -187,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 18),
             DropdownButtonFormField<String>(
-              value: _selectedFontId,
+              initialValue: _selectedFontId,
               decoration: const InputDecoration(labelText: 'Arabic font'),
               items: QuranService.fontOptions
                   .map(
@@ -201,7 +213,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
-              value: _selectedReciterId,
+              initialValue: _selectedReciterId,
               decoration: const InputDecoration(labelText: 'Preferred reciter'),
               items: QuranService.reciterOptions
                   .map(
@@ -226,7 +238,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Prayer Alerts', style: Theme.of(context).textTheme.titleLarge),
+            Text('Prayer Alerts',
+                style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
               'Choose a prayer-alert style that fits your day.',
@@ -256,9 +269,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   )
                   .toList(),
               selected: {_adhanMode},
-              onSelectionChanged: _alertsEnabled
-                  ? (value) => _setAdhanMode(value.first)
-                  : null,
+              onSelectionChanged:
+                  _alertsEnabled ? (value) => _setAdhanMode(value.first) : null,
+            ),
+            const SizedBox(height: 18),
+            Text('Asr Time', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<AsrCalculation>(
+              showSelectedIcon: false,
+              segments: PrayerService.asrCalculationOptions
+                  .map(
+                    (option) => ButtonSegment<AsrCalculation>(
+                      value: option.calculation,
+                      label: Text(option.title),
+                    ),
+                  )
+                  .toList(),
+              selected: {_asrCalculation},
+              onSelectionChanged: (value) => _setAsrCalculation(value.first),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              PrayerService.asrCalculationOptions
+                  .firstWhere(
+                    (option) => option.calculation == _asrCalculation,
+                    orElse: () => PrayerService.asrCalculationOptions.first,
+                  )
+                  .subtitle,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
         ),
@@ -285,7 +323,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: _hapticsEnabled,
               onChanged: _setHaptics,
               title: const Text('Haptic feedback'),
-              subtitle: const Text('Used for tasbih taps and gentle confirmations.'),
+              subtitle:
+                  const Text('Used for tasbih taps and gentle confirmations.'),
             ),
           ],
         ),

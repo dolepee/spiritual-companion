@@ -8,7 +8,8 @@ import '../screens/quran_screen.dart';
 class PostPrayerService {
   static Timer? _checkTimer;
   static String? _lastPrayerNotified;
-  static bool _quranPromptShown = false;
+  static const Duration _quranDelay = Duration(minutes: 5);
+  static const Duration _promptWindow = Duration(minutes: 2);
 
   static void initialize() {
     _startPostPrayerMonitoring();
@@ -24,22 +25,20 @@ class PostPrayerService {
   static void _checkPostPrayerTime() {
     final now = DateTime.now();
 
-    // Use real calculated prayer times if available
-    final realPrayerTimes = PrayerService.currentPrayerTimes?.getAllPrayerTimes();
+    final realPrayerTimes =
+        PrayerService.currentPrayerTimes?.getAllPrayerTimes();
 
     if (realPrayerTimes != null) {
       for (final prayerInfo in realPrayerTimes) {
-        final diffMinutes = now.difference(prayerInfo.time).inMinutes;
-        if (diffMinutes >= 0 && diffMinutes < 15) {
-          if (_lastPrayerNotified != prayerInfo.name && !_quranPromptShown) {
-            _showQuranPrompt(prayerInfo.name);
-            _lastPrayerNotified = prayerInfo.name;
-            _quranPromptShown = true;
+        final elapsed = now.difference(prayerInfo.time);
+        final prayerStamp =
+            '${prayerInfo.name}-${prayerInfo.time.year}-${prayerInfo.time.month}-${prayerInfo.time.day}';
+        final inPromptWindow =
+            elapsed >= _quranDelay && elapsed < _quranDelay + _promptWindow;
 
-            Timer(const Duration(minutes: 15), () {
-              _quranPromptShown = false;
-            });
-          }
+        if (inPromptWindow && _lastPrayerNotified != prayerStamp) {
+          _showQuranPrompt(prayerInfo.name);
+          _lastPrayerNotified = prayerStamp;
         }
       }
       return;
@@ -61,15 +60,14 @@ class PostPrayerService {
       final prayerName = entry.key;
       final (hour, minute) = entry.value;
 
-      if (currentHour == hour && currentMinute >= minute && currentMinute < minute + 15) {
-        if (_lastPrayerNotified != prayerName && !_quranPromptShown) {
+      if (currentHour == hour &&
+          currentMinute >= minute + _quranDelay.inMinutes &&
+          currentMinute <
+              minute + _quranDelay.inMinutes + _promptWindow.inMinutes) {
+        final prayerStamp = '$prayerName-${now.year}-${now.month}-${now.day}';
+        if (_lastPrayerNotified != prayerStamp) {
           _showQuranPrompt(prayerName);
-          _lastPrayerNotified = prayerName;
-          _quranPromptShown = true;
-
-          Timer(const Duration(minutes: 15), () {
-            _quranPromptShown = false;
-          });
+          _lastPrayerNotified = prayerStamp;
         }
       }
     }
@@ -77,9 +75,10 @@ class PostPrayerService {
 
   static void _showQuranPrompt(String prayerName) {
     final nextPage = QuranService.getNextUnreadPage();
-    
+
     NotificationService.showQuranReminder(
       nextPage,
+      prayerName: prayerName,
     );
   }
 
@@ -151,7 +150,9 @@ class QuranPromptDialog extends StatelessWidget {
           Text(
             'Continue from where you left off and strengthen your connection with Allah\'s words.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
           ),
         ],
