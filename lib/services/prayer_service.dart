@@ -161,9 +161,17 @@ class PrayerService {
   }
 
   static Future<void> _checkPrayerTimes() async {
-    if (_currentPrayerTimes == null) return;
+    if (_currentPrayerTimes == null) {
+      await calculatePrayerTimes();
+      return;
+    }
 
     final now = DateTime.now();
+    if (!_isSameDate(_currentPrayerTimes!.date, now)) {
+      await calculatePrayerTimes();
+      return;
+    }
+
     final allPrayers = _currentPrayerTimes!.getAllPrayerTimes();
 
     for (final prayerInfo in allPrayers) {
@@ -182,10 +190,6 @@ class PrayerService {
         await _triggerPrayerAlert(prayerInfo);
         _lastNotifiedPrayer = prayerStamp;
       }
-    }
-
-    if (now.hour == 0 && now.minute == 0 && now.second < 20) {
-      await calculatePrayerTimes();
     }
   }
 
@@ -233,9 +237,19 @@ class PrayerService {
     await _playAdhan();
   }
 
-  static Future<void> refreshPrayerData() async {
-    await LocationService.getCurrentLocation();
+  static Future<void> refreshPrayerData({bool forceLocation = true}) async {
+    if (forceLocation || LocationService.shouldRefreshCurrentLocation()) {
+      await LocationService.getCurrentLocation();
+    }
+    await NotificationService.refreshLocalTimezone();
     await calculatePrayerTimes();
+    await NotificationService.scheduleFridayReminders();
+  }
+
+  static Future<void> refreshForLocationChange() async {
+    await NotificationService.refreshLocalTimezone();
+    await calculatePrayerTimes();
+    await NotificationService.scheduleFridayReminders();
   }
 
   static Future<void> setAdhanAlertsEnabled(bool enabled) async {
@@ -332,6 +346,12 @@ class PrayerService {
       case AdhanAlertMode.silent:
         return PrayerNotificationStyle.silent;
     }
+  }
+
+  static bool _isSameDate(DateTime left, DateTime right) {
+    return left.year == right.year &&
+        left.month == right.month &&
+        left.day == right.day;
   }
 
   static void dispose() {

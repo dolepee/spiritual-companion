@@ -7,6 +7,7 @@ import '../app_formatters.dart';
 import '../app_theme.dart';
 import '../models/prayer_times.dart';
 import '../services/location_service.dart';
+import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 import '../widgets/decorative_backdrop.dart';
 import '../widgets/qibla_compass.dart';
@@ -590,6 +591,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
   Widget _buildQiblaCard(BuildContext context) {
     final qiblaDirection = LocationService.getQiblaDirection();
+    final timezoneName = NotificationService.localTimezoneName;
     final offset = ((_heading - qiblaDirection + 540) % 360) - 180;
     final aligned = offset.abs() <= 8;
     final guidance = aligned
@@ -696,6 +698,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                           label: aligned
                               ? 'Aligned'
                               : '${offset.abs().toStringAsFixed(0)}° off'),
+                      _InfoPill(
+                        label: timezoneName ?? 'Timezone pending',
+                      ),
                     ],
                   ),
                 ],

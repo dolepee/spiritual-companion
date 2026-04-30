@@ -17,6 +17,7 @@ class NotificationService {
   static final StreamController<String> _notificationPayloadController =
       StreamController<String>.broadcast();
   static String? _pendingNotificationPayload;
+  static String? _localTimezoneName;
 
   static const String postPrayerQuranPayloadPrefix = 'quran-after-prayer:';
   static const String quranReminderPayloadPrefix = 'quran-reminder:';
@@ -86,7 +87,7 @@ class NotificationService {
     FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
   ) async {
     _plugin = flutterLocalNotificationsPlugin;
-    await _configureTimezone();
+    await refreshLocalTimezone();
 
     const androidInitSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -145,6 +146,8 @@ class NotificationService {
     return payload;
   }
 
+  static String? get localTimezoneName => _localTimezoneName;
+
   static bool isPostPrayerQuranPayload(String? payload) {
     return payload?.startsWith(postPrayerQuranPayloadPrefix) ?? false;
   }
@@ -180,10 +183,11 @@ class NotificationService {
     _pendingNotificationPayload = payload;
   }
 
-  static Future<void> _configureTimezone() async {
+  static Future<void> refreshLocalTimezone() async {
     try {
       final timezoneName = await FlutterTimezone.getLocalTimezone();
       tz.setLocalLocation(tz.getLocation(timezoneName));
+      _localTimezoneName = timezoneName;
     } catch (error) {
       if (kDebugMode) {
         print('Could not set local timezone: $error');
