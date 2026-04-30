@@ -9,6 +9,7 @@ import '../app_theme.dart';
 import '../models/quran.dart';
 import '../services/quran_service.dart';
 import '../widgets/quran_page_viewer.dart';
+import '../widgets/quran_understanding_sheet.dart';
 import '../widgets/surah_list.dart';
 
 class QuranScreen extends StatefulWidget {
@@ -265,6 +266,28 @@ class _QuranScreenState extends State<QuranScreen> {
     setState(_syncFromService);
   }
 
+  Future<void> _showUnderstandingSheet() async {
+    final ayahs = QuranService.getAyahsForPage(_currentPage);
+    if (ayahs.isEmpty) return;
+
+    _autoHideTimer?.cancel();
+    _setChromeVisible(true);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return QuranUnderstandingSheet(
+          pageNumber: _currentPage,
+          ayahs: ayahs,
+          arabicFontFamily: QuranService.selectedFontOption.fontFamily,
+        );
+      },
+    );
+    if (!mounted || !_isChromeVisible) return;
+    _scheduleAutoHide();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (QuranService.quranData == null) {
@@ -316,7 +339,8 @@ class _QuranScreenState extends State<QuranScreen> {
                     padding: EdgeInsets.zero,
                     child: QuranPageViewer(
                       pageNumber: index + 1,
-                      arabicFontFamily: QuranService.selectedFontOption.fontFamily,
+                      arabicFontFamily:
+                          QuranService.selectedFontOption.fontFamily,
                       immersive: !_isChromeVisible,
                       onToggleChrome: _toggleChrome,
                     ),
@@ -444,9 +468,8 @@ class _QuranScreenState extends State<QuranScreen> {
     required Surah? primarySurah,
   }) {
     final canPop = Navigator.of(context).canPop();
-    final exitReader = canPop
-        ? () => Navigator.of(context).maybePop()
-        : widget.onExitReader;
+    final exitReader =
+        canPop ? () => Navigator.of(context).maybePop() : widget.onExitReader;
     final surahLabel = surahs.isEmpty
         ? 'Quran'
         : surahs.map((surah) => surah.englishName).join(' • ');
@@ -506,10 +529,16 @@ class _QuranScreenState extends State<QuranScreen> {
                 : isPlayingCurrentSurah
                     ? Icons.pause_rounded
                     : Icons.play_arrow_rounded,
-            onPressed:
-                primarySurah == null || _audioBusy ? null : _toggleAudio,
-            tooltip: isPlayingCurrentSurah ? 'Pause recitation' : 'Play recitation',
+            onPressed: primarySurah == null || _audioBusy ? null : _toggleAudio,
+            tooltip:
+                isPlayingCurrentSurah ? 'Pause recitation' : 'Play recitation',
             emphasized: isPlayingCurrentSurah,
+          ),
+          const SizedBox(width: 8),
+          _ReaderIconButton(
+            icon: Icons.translate_rounded,
+            onPressed: _showUnderstandingSheet,
+            tooltip: 'Translation and tafsir',
           ),
           const SizedBox(width: 8),
           _ReaderIconButton(
@@ -557,8 +586,9 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Widget _buildPageNavigator(BuildContext context) {
     final totalPages = QuranService.getTotalPages();
-    final displayedPage =
-        (_scrubbingPageValue ?? _currentPage.toDouble()).round().clamp(1, totalPages);
+    final displayedPage = (_scrubbingPageValue ?? _currentPage.toDouble())
+        .round()
+        .clamp(1, totalPages);
     final pageSurah = QuranService.getSurahNamesForPage(displayedPage);
 
     return _ReaderChromeSurface(
@@ -583,19 +613,21 @@ class _QuranScreenState extends State<QuranScreen> {
                       children: [
                         Text(
                           'Page $displayedPage of $totalPages',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.ink,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.ink,
+                                  ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           pageSurah,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.slate,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppColors.slate,
+                                  ),
                         ),
                       ],
                     ),
@@ -775,7 +807,8 @@ class _QuranScreenState extends State<QuranScreen> {
               value: sliderValue,
               min: 0,
               max: sliderMax,
-              onChanged: surahNumber == null || durationMs <= 0 ? null : _seekAudio,
+              onChanged:
+                  surahNumber == null || durationMs <= 0 ? null : _seekAudio,
             ),
           ),
           Row(
@@ -802,10 +835,8 @@ class _QuranScreenState extends State<QuranScreen> {
 
   String _formatDuration(Duration duration) {
     final hours = duration.inHours;
-    final minutes =
-        duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds =
-        duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
     if (hours > 0) {
       return '${hours.toString().padLeft(2, '0')}:$minutes:$seconds';
     }

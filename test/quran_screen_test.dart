@@ -48,6 +48,7 @@ void main() {
 
     expect(find.byType(QuranPageViewer), findsWidgets);
     expect(QuranService.isReaderChromeVisible, isTrue);
+    expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
     expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
 
     await tester.tapAt(tester.getCenter(find.byType(QuranPageViewer).first));
