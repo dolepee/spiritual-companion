@@ -304,6 +304,17 @@ class QuranService {
     return _currentPage.clamp(1, getTotalPages());
   }
 
+  static int getPageAfter(int pageNumber) {
+    final normalized = pageNumber.clamp(1, getTotalPages());
+    return normalized >= getTotalPages() ? 1 : normalized + 1;
+  }
+
+  static Future<int> markPageRead(int pageNumber) async {
+    final nextPage = getPageAfter(pageNumber);
+    await saveReadingProgress(nextPage);
+    return nextPage;
+  }
+
   static int? getPrimarySurahForPage(int pageNumber) {
     final ayahs = getAyahsForPage(pageNumber);
     if (ayahs.isEmpty) return null;

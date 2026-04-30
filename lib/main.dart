@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -81,6 +83,10 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
   int _lastNonReaderIndex = 0;
+  int _quranReaderSession = 0;
+  int? _initialQuranPage;
+  String? _postPrayerQuranPrayerName;
+  StreamSubscription<String>? _notificationPayloadSubscription;
 
   final List<NavigationDestination> _destinations = const [
     NavigationDestination(
@@ -110,6 +116,29 @@ class _MainScreenState extends State<MainScreen> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _notificationPayloadSubscription =
+        NotificationService.notificationPayloadStream.listen(
+      _handleNotificationPayload,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final pendingPayload =
+          NotificationService.takePendingNotificationPayload();
+      if (pendingPayload != null) {
+        _handleNotificationPayload(pendingPayload);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _notificationPayloadSubscription?.cancel();
+    super.dispose();
+  }
+
   Widget _buildScreen(int index) {
     switch (index) {
       case 0:
@@ -117,7 +146,12 @@ class _MainScreenState extends State<MainScreen> {
       case 1:
         return const PrayerScreen();
       case 2:
-        return QuranScreen(onExitReader: _exitReader);
+        return QuranScreen(
+          key: ValueKey<String>('quran-reader-$_quranReaderSession'),
+          initialPage: _initialQuranPage,
+          postPrayerPrayerName: _postPrayerQuranPrayerName,
+          onExitReader: _exitReader,
+        );
       case 3:
         return const CalendarScreen();
       case 4:
@@ -133,6 +167,9 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {
       if (index == 2) {
         _lastNonReaderIndex = _currentIndex == 2 ? 0 : _currentIndex;
+        _initialQuranPage = null;
+        _postPrayerQuranPrayerName = null;
+        _quranReaderSession += 1;
       } else {
         _lastNonReaderIndex = index;
       }
@@ -140,9 +177,30 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  void _handleNotificationPayload(String payload) {
+    if (!NotificationService.isQuranReminderPayload(payload)) return;
+
+    final prayerName =
+        NotificationService.prayerNameFromPostPrayerPayload(payload);
+    final continuationPage = QuranService.getNextUnreadPage();
+
+    setState(() {
+      if (_currentIndex != 2) {
+        _lastNonReaderIndex = _currentIndex;
+      }
+      _initialQuranPage = continuationPage;
+      _postPrayerQuranPrayerName = prayerName;
+      _quranReaderSession += 1;
+      _currentIndex = 2;
+    });
+    QuranService.setReaderChromeVisible(true);
+  }
+
   void _exitReader() {
     setState(() {
       _currentIndex = _lastNonReaderIndex == 2 ? 0 : _lastNonReaderIndex;
+      _initialQuranPage = null;
+      _postPrayerQuranPrayerName = null;
     });
     QuranService.setReaderChromeVisible(true);
   }
