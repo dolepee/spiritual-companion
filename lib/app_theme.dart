@@ -58,13 +58,13 @@ class AppTheme {
           fontSize: 34,
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
-          letterSpacing: -0.4,
+          letterSpacing: 0,
         ),
         headlineMedium: base.textTheme.headlineMedium?.copyWith(
           fontFamily: 'Amiri',
           fontWeight: FontWeight.w700,
           color: AppColors.ink,
-          letterSpacing: -0.3,
+          letterSpacing: 0,
         ),
         headlineSmall: base.textTheme.headlineSmall?.copyWith(
           fontFamily: 'Amiri',
@@ -180,7 +180,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: Color(0xFFD8D0C2)),

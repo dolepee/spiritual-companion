@@ -285,7 +285,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.right,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: Colors.white,
-                          fontFamily: QuranService.selectedFontOption.fontFamily,
+                          fontFamily:
+                              QuranService.selectedFontOption.fontFamily,
                           height: 1.65,
                         ),
                   ),
@@ -319,7 +320,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final verseSurah = dailyAyah == null
         ? null
         : QuranService.getSurahByNumber(dailyAyah.surahNumber);
-    final prayers = PrayerService.currentPrayerTimes?.getAllPrayerTimes() ?? const <PrayerTimeInfo>[];
+    final prayers = PrayerService.currentPrayerTimes?.getAllPrayerTimes() ??
+        const <PrayerTimeInfo>[];
 
     return Container(
       decoration: BoxDecoration(
@@ -334,194 +336,218 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SectionHeading(
-                title: 'Today\'s Flow',
-                subtitle: 'Prayer rhythm, Quran continuity, and your next actions stay connected in one calmer composition.',
-                actionLabel: 'Open reader',
-                onTap: () => _openScreen(context, const QuranScreen()),
-              ),
-              const SizedBox(height: 18),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 640;
-                  final resumePanel = _FlowPanel(
-                    tone: const Color(0xFFF6F0E5),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Reading resume',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.slate,
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Page $currentPage',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$surahName${juz == null ? '' : ' • Juz $juz'}',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _InlineMetricPill(label: '$bookmarkedPages bookmarks'),
-                            _InlineMetricPill(
-                              label: _nextPrayer == null
-                                  ? 'Prayer loading'
-                                  : 'Next: ${_nextPrayer!.name}',
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionHeading(
+              title: 'Today\'s Flow',
+              subtitle:
+                  'Prayer rhythm, Quran continuity, and your next actions stay connected in one calmer composition.',
+              actionLabel: 'Open reader',
+              onTap: () => _openScreen(context, const QuranScreen()),
+            ),
+            const SizedBox(height: 18),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 640;
+                final resumePanel = _FlowPanel(
+                  tone: const Color(0xFFF6F0E5),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Reading resume',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.slate,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        FilledButton.icon(
-                          onPressed: () => _openScreen(context, const QuranScreen()),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: Text('Resume from page $currentPage'),
-                        ),
-                      ],
-                    ),
-                  );
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Page $currentPage',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '$surahName${juz == null ? '' : ' • Juz $juz'}',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _InlineMetricPill(
+                              label: '$bookmarkedPages bookmarks'),
+                          _InlineMetricPill(
+                            label: _nextPrayer == null
+                                ? 'Prayer loading'
+                                : 'Next: ${_nextPrayer!.name}',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        onPressed: () =>
+                            _openScreen(context, const QuranScreen()),
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: Text('Resume from page $currentPage'),
+                      ),
+                    ],
+                  ),
+                );
 
-                  final reflectionPanel = _FlowPanel(
-                    tone: const Color(0xFFFCF7ED),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                final reflectionPanel = _FlowPanel(
+                  tone: const Color(0xFFFCF7ED),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Verse in your day',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.slate,
+                            ),
+                      ),
+                      const SizedBox(height: 10),
+                      if (dailyAyah != null) ...[
                         Text(
-                          'Verse in your day',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.slate,
+                          dailyAyah.text.replaceFirst('\ufeff', ''),
+                          maxLines: isWide ? 4 : 5,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.right,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(
+                                fontFamily:
+                                    QuranService.selectedFontOption.fontFamily,
+                                height: 1.75,
                               ),
                         ),
                         const SizedBox(height: 10),
-                        if (dailyAyah != null) ...[
-                          Text(
-                            dailyAyah.text.replaceFirst('\ufeff', ''),
-                            maxLines: isWide ? 4 : 5,
-                            overflow: TextOverflow.ellipsis,
-                            textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.right,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontFamily: QuranService.selectedFontOption.fontFamily,
-                                  height: 1.75,
-                                ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            verseSurah == null
-                                ? 'Daily reminder'
-                                : '${verseSurah.englishName} • Ayah ${dailyAyah.numberInSurah}',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                          ),
-                        ] else
-                          Text(
-                            'A daily Quran reminder appears here to keep reading woven into the rhythm of the day.',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                      ],
-                    ),
-                  );
+                        Text(
+                          verseSurah == null
+                              ? 'Daily reminder'
+                              : '${verseSurah.englishName} • Ayah ${dailyAyah.numberInSurah}',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                        ),
+                      ] else
+                        Text(
+                          'A daily Quran reminder appears here to keep reading woven into the rhythm of the day.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                    ],
+                  ),
+                );
 
-                  if (isWide) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(flex: 6, child: resumePanel),
-                        const SizedBox(width: 12),
-                        Expanded(flex: 5, child: reflectionPanel),
-                      ],
-                    );
-                  }
-
-                  return Column(
+                if (isWide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      resumePanel,
-                      const SizedBox(height: 12),
-                      reflectionPanel,
+                      Expanded(flex: 6, child: resumePanel),
+                      const SizedBox(width: 12),
+                      Expanded(flex: 5, child: reflectionPanel),
                     ],
                   );
-                },
-              ),
-              const SizedBox(height: 18),
+                }
+
+                return Column(
+                  children: [
+                    resumePanel,
+                    const SizedBox(height: 12),
+                    reflectionPanel,
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 18),
+            Text(
+              'Prayer rhythm',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            if (prayers.isEmpty)
               Text(
-                'Prayer rhythm',
-                style: Theme.of(context).textTheme.titleMedium,
+                'Prayer data is still loading.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              )
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: prayers
+                    .map(
+                      (prayer) => _PrayerRhythmChip(prayer: prayer),
+                    )
+                    .toList(),
               ),
-              const SizedBox(height: 10),
-              if (prayers.isEmpty)
-                Text(
-                  'Prayer data is still loading.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                )
-              else
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: prayers
-                      .map(
-                        (prayer) => _PrayerRhythmChip(prayer: prayer),
-                      )
-                      .toList(),
-                ),
-              const SizedBox(height: 20),
-              Text(
-                'Continue with intention',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'The most useful actions stay close without breaking the calm rhythm of the page.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _QuickActionTile(
-                      icon: Icons.self_improvement_rounded,
-                      accent: AppColors.gold,
-                      title: 'Adhkar',
-                      subtitle: 'Morning and evening remembrance',
-                      onTap: () => _openScreen(context, const AdhkarScreen()),
-                    ),
+            const SizedBox(height: 20),
+            Text(
+              'Continue with intention',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'The most useful actions stay close without breaking the calm rhythm of the page.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 14),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final actions = <Widget>[
+                  _QuickActionTile(
+                    icon: Icons.self_improvement_rounded,
+                    accent: AppColors.gold,
+                    title: 'Adhkar',
+                    subtitle: 'Morning and evening remembrance',
+                    onTap: () => _openScreen(context, const AdhkarScreen()),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _QuickActionTile(
-                      icon: Icons.touch_app_rounded,
-                      accent: AppColors.moss,
-                      title: 'Tasbih',
-                      subtitle: 'Count dhikr with focus',
-                      onTap: () => _openScreen(context, const TasbihScreen()),
-                    ),
+                  _QuickActionTile(
+                    icon: Icons.touch_app_rounded,
+                    accent: AppColors.moss,
+                    title: 'Tasbih',
+                    subtitle: 'Count dhikr with focus',
+                    onTap: () => _openScreen(context, const TasbihScreen()),
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _ToolRow(
-                title: 'Prayer detail and qibla',
-                subtitle: 'Open the full schedule, compass, and notification settings.',
-                icon: Icons.schedule_rounded,
-                onTap: () => _openScreen(context, const PrayerScreen()),
-              ),
-            ],
-          ),
+                ];
+
+                if (constraints.maxWidth < 520) {
+                  return Column(
+                    children: [
+                      SizedBox(width: double.infinity, child: actions.first),
+                      const SizedBox(height: 12),
+                      SizedBox(width: double.infinity, child: actions.last),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: actions.first),
+                    const SizedBox(width: 12),
+                    Expanded(child: actions.last),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            _ToolRow(
+              title: 'Prayer detail and qibla',
+              subtitle:
+                  'Open the full schedule, compass, and notification settings.',
+              icon: Icons.schedule_rounded,
+              onTap: () => _openScreen(context, const PrayerScreen()),
+            ),
+          ],
         ),
+      ),
     );
   }
 
@@ -531,7 +557,8 @@ class _HomeScreenState extends State<HomeScreen> {
         transitionDuration: const Duration(milliseconds: 360),
         pageBuilder: (context, animation, secondaryAnimation) => screen,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          final fade = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+          final fade =
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
           final slide = Tween<Offset>(
             begin: const Offset(0, 0.04),
             end: Offset.zero,
@@ -639,10 +666,12 @@ class _QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Material(
+      color: AppColors.white.withValues(alpha: 0.92),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(22),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -807,7 +836,8 @@ class _ToolRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 18, color: AppColors.slate),
+            const Icon(Icons.arrow_forward_ios_rounded,
+                size: 18, color: AppColors.slate),
           ],
         ),
       ),

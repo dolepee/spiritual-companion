@@ -566,29 +566,10 @@ class _AdhkarScreenState extends State<AdhkarScreen>
                 value: item.reference,
               ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _toggleCompleted(sectionKey, item),
-                    icon: Icon(
-                      completed
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked,
-                    ),
-                    label: Text(completed ? 'Completed' : 'Mark complete'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    key: ValueKey<String>('adhkar-copy-${item.duaId}'),
-                    onPressed: () => _copyToClipboard(item),
-                    icon: const Icon(Icons.copy),
-                    label: const Text('Copy'),
-                  ),
-                ),
-              ],
+            _buildAdhkarActions(
+              sectionKey: sectionKey,
+              item: item,
+              completed: completed,
             ),
             if (repeatTarget != null) ...[
               const SizedBox(height: 10),
@@ -608,6 +589,54 @@ class _AdhkarScreenState extends State<AdhkarScreen>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAdhkarActions({
+    required String sectionKey,
+    required AdhkarItem item,
+    required bool completed,
+  }) {
+    Widget completionButton() {
+      return OutlinedButton.icon(
+        onPressed: () => _toggleCompleted(sectionKey, item),
+        icon: Icon(
+          completed ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+        ),
+        label: Text(completed ? 'Completed' : 'Mark complete'),
+      );
+    }
+
+    Widget copyButton() {
+      return ElevatedButton.icon(
+        key: ValueKey<String>('adhkar-copy-${item.duaId}'),
+        onPressed: () => _copyToClipboard(item),
+        icon: const Icon(Icons.copy),
+        label: const Text('Copy'),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 430) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              completionButton(),
+              const SizedBox(height: 10),
+              copyButton(),
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: completionButton()),
+            const SizedBox(width: 10),
+            Expanded(child: copyButton()),
+          ],
+        );
+      },
     );
   }
 
