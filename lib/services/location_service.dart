@@ -32,7 +32,7 @@ class LocationService {
 
       final cachedPosition = await Geolocator.getLastKnownPosition();
       if (cachedPosition != null) {
-        _setPosition(cachedPosition);
+        _setPosition(cachedPosition, markAsFresh: false);
       }
 
       _currentPosition = await Geolocator.getCurrentPosition(
@@ -146,10 +146,12 @@ class LocationService {
     return true;
   }
 
-  static void _setPosition(Position position) {
+  static void _setPosition(Position position, {bool markAsFresh = true}) {
     _currentPosition = position;
     _coordinates = Coordinates(position.latitude, position.longitude);
-    _lastPositionUpdate = DateTime.now();
+    if (markAsFresh) {
+      _lastPositionUpdate = DateTime.now();
+    }
   }
 
   static LocationSettings _trackingLocationSettings() {
