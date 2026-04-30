@@ -4,11 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spiritual_companion/main.dart';
 import 'package:spiritual_companion/services/notification_service.dart';
 import 'package:spiritual_companion/services/quran_service.dart';
+import 'package:spiritual_companion/services/quran_tajweed_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    QuranTajweedService.debugSetNetworkEnabled(false);
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await QuranService.initialize();
   });

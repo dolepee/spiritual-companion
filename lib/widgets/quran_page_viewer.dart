@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
 import '../models/quran.dart';
+import '../models/quran_tajweed.dart';
 import '../services/quran_service.dart';
+import '../services/quran_tajweed_service.dart';
 
 class QuranPageViewer extends StatelessWidget {
   const QuranPageViewer({
@@ -35,7 +37,45 @@ class QuranPageViewer extends StatelessWidget {
       );
     }
 
+    return FutureBuilder<Map<String, List<QuranTajweedSegment>>>(
+      future: QuranTajweedService.getTajweedForPage(pageNumber),
+      builder: (context, snapshot) {
+        final tajweedByVerseKey =
+            snapshot.data ?? const <String, List<QuranTajweedSegment>>{};
+        return _QuranPageSurface(
+          pageNumber: pageNumber,
+          ayahs: ayahs,
+          tajweedByVerseKey: tajweedByVerseKey,
+          arabicFontFamily: arabicFontFamily,
+          onToggleChrome: onToggleChrome,
+          immersive: immersive,
+        );
+      },
+    );
+  }
+}
+
+class _QuranPageSurface extends StatelessWidget {
+  const _QuranPageSurface({
+    required this.pageNumber,
+    required this.ayahs,
+    required this.tajweedByVerseKey,
+    required this.arabicFontFamily,
+    required this.onToggleChrome,
+    required this.immersive,
+  });
+
+  final int pageNumber;
+  final List<Ayah> ayahs;
+  final Map<String, List<QuranTajweedSegment>> tajweedByVerseKey;
+  final String? arabicFontFamily;
+  final VoidCallback? onToggleChrome;
+  final bool immersive;
+
+  @override
+  Widget build(BuildContext context) {
     final groupedAyahs = _groupAyahsBySurah(ayahs);
+
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: onToggleChrome,
@@ -82,6 +122,7 @@ class QuranPageViewer extends StatelessWidget {
                     child: _SurahPageSection(
                       surah: surah,
                       ayahs: entry.value.value,
+                      tajweedByVerseKey: tajweedByVerseKey,
                       arabicFontFamily: arabicFontFamily,
                       showDivider: entry.key != 0,
                       immersive: immersive,
@@ -91,7 +132,10 @@ class QuranPageViewer extends StatelessWidget {
                 if (!immersive) ...[
                   const SizedBox(height: 18),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF7EFE0),
                       borderRadius: BorderRadius.circular(999),
@@ -126,6 +170,7 @@ class _SurahPageSection extends StatelessWidget {
   const _SurahPageSection({
     required this.surah,
     required this.ayahs,
+    required this.tajweedByVerseKey,
     required this.arabicFontFamily,
     required this.showDivider,
     required this.immersive,
@@ -133,6 +178,7 @@ class _SurahPageSection extends StatelessWidget {
 
   final Surah surah;
   final List<Ayah> ayahs;
+  final Map<String, List<QuranTajweedSegment>> tajweedByVerseKey;
   final String? arabicFontFamily;
   final bool showDivider;
   final bool immersive;
@@ -145,93 +191,151 @@ class _SurahPageSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-          if (showDivider)
-            Center(
-              child: Container(
-                width: 82,
-                height: 1,
-                margin: const EdgeInsets.only(bottom: 24),
-                color: const Color(0xFFE7DCCA),
-              ),
-            ),
+        if (showDivider)
           Center(
-            child: Column(
-              children: [
-                Text(
-                  surah.name,
-                  textDirection: TextDirection.rtl,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppColors.emerald,
-                        fontFamily: arabicFontFamily ?? 'Amiri',
-                        fontWeight: FontWeight.w700,
-                        fontSize: immersive ? 30 : 28,
-                      ),
-                ),
-                if (!immersive) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    surah.englishName,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${surah.englishNameTranslation} • ${surah.revelationType} • Ayahs $firstAyah-$lastAyah',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ] else ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'Ayahs $firstAyah-$lastAyah',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.slate,
-                          fontWeight: FontWeight.w700,
-                        ),
-                  ),
-                ],
-              ],
+            child: Container(
+              width: 82,
+              height: 1,
+              margin: const EdgeInsets.only(bottom: 24),
+              color: const Color(0xFFE7DCCA),
             ),
           ),
-          SizedBox(height: immersive ? 14 : 20),
-          Text.rich(
-            TextSpan(
-              children: [
-                for (final ayah in ayahs) ...[
-                  TextSpan(text: '${ayah.text} '),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: _AyahMarker(number: ayah.numberInSurah),
-                  ),
-                  const TextSpan(text: ' '),
-                ],
-              ],
-            ),
-            textDirection: TextDirection.rtl,
-            textAlign: TextAlign.right,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontFamily: arabicFontFamily ?? 'Amiri',
-                  fontSize: immersive ? 30 : 26,
-                  height: immersive ? 1.95 : 2.15,
-                  color: AppColors.ink,
-                ),
-          ),
-          if (lastAyah < surah.numberOfAyahs) ...[
-            SizedBox(height: immersive ? 14 : 18),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Continues on the next page',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.slate,
+        Center(
+          child: Column(
+            children: [
+              Text(
+                surah.name,
+                textDirection: TextDirection.rtl,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: AppColors.emerald,
+                      fontFamily: arabicFontFamily ?? 'Amiri',
+                      fontWeight: FontWeight.w700,
+                      fontSize: immersive ? 30 : 28,
                     ),
               ),
+              if (!immersive) ...[
+                const SizedBox(height: 6),
+                Text(
+                  surah.englishName,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${surah.englishNameTranslation} - ${surah.revelationType} - Ayahs $firstAyah-$lastAyah',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ] else ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Ayahs $firstAyah-$lastAyah',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.slate,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        SizedBox(height: immersive ? 14 : 20),
+        Text.rich(
+          TextSpan(
+            children: [
+              for (final ayah in ayahs) ...[
+                ..._buildAyahTextSpans(ayah),
+                const TextSpan(text: ' '),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: _AyahMarker(number: ayah.numberInSurah),
+                ),
+                const TextSpan(text: ' '),
+              ],
+            ],
+          ),
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontFamily: arabicFontFamily ?? 'Amiri',
+                fontSize: immersive ? 30 : 26,
+                height: immersive ? 1.95 : 2.15,
+                color: AppColors.ink,
+              ),
+        ),
+        if (lastAyah < surah.numberOfAyahs) ...[
+          SizedBox(height: immersive ? 14 : 18),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Continues on the next page',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.slate,
+                  ),
             ),
-          ],
+          ),
+        ],
       ],
     );
+  }
+
+  List<TextSpan> _buildAyahTextSpans(Ayah ayah) {
+    final verseKey = '${ayah.surahNumber}:${ayah.numberInSurah}';
+    final tajweedSegments = tajweedByVerseKey[verseKey];
+    if (tajweedSegments == null || tajweedSegments.isEmpty) {
+      return <TextSpan>[TextSpan(text: ayah.text)];
+    }
+
+    return tajweedSegments
+        .map(
+          (segment) => TextSpan(
+            text: segment.text,
+            style: _styleForTajweedClass(segment.ruleClass),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  TextStyle? _styleForTajweedClass(String? className) {
+    final color = _colorForTajweedClass(className);
+    if (color == null) return null;
+
+    return TextStyle(
+      color: color,
+      fontWeight: FontWeight.w800,
+    );
+  }
+
+  Color? _colorForTajweedClass(String? className) {
+    switch (className) {
+      case 'ham_wasl':
+      case 'slnt':
+        return const Color(0xFF718096);
+      case 'laam_shamsiyah':
+        return const Color(0xFFD97706);
+      case 'madda_normal':
+      case 'madda_permissible':
+      case 'madda_necessary':
+      case 'madda_obligatory':
+        return const Color(0xFF7C3AED);
+      case 'qlq':
+        return const Color(0xFFDC2626);
+      case 'ikhfa':
+      case 'ikhfa_shafawi':
+        return const Color(0xFF0F766E);
+      case 'ghunnah':
+        return const Color(0xFF16A34A);
+      case 'idgham_w_ghunnah':
+      case 'idgham_wo_ghunnah':
+      case 'idgham_shafawi':
+        return const Color(0xFF2563EB);
+      case 'iqlab':
+        return const Color(0xFFBE185D);
+      default:
+        return null;
+    }
   }
 }
 
