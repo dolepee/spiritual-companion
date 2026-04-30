@@ -215,6 +215,39 @@ class _TasbihScreenState extends State<TasbihScreen>
     await _saveSettings();
   }
 
+  Future<void> _confirmResetAll() async {
+    if (_isAdhkarSession) {
+      await _resetAll();
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Reset tasbih progress?'),
+          content: const Text(
+            'This clears your current count, lifetime count, completed rounds, and streak.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Reset'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await _resetAll();
+    }
+  }
+
   Future<void> _setTarget(int target) async {
     setState(() => _targetCount = target);
     await _saveSettings();
@@ -394,137 +427,146 @@ class _TasbihScreenState extends State<TasbihScreen>
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
         child: Column(
           children: [
-            SizedBox(
-              width: 292,
-              height: 292,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: progress),
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, animatedProgress, child) {
-                      return SizedBox(
-                        width: 262,
-                        height: 262,
-                        child: CircularProgressIndicator(
-                          value: animatedProgress,
-                          strokeWidth: 14,
-                          backgroundColor: const Color(0xFFE7DED0),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.emerald,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  Container(
-                    width: 238,
-                    height: 238,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.white.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  AnimatedBuilder(
-                    animation: _scaleAnimation,
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: _scaleAnimation.value,
-                        child: child,
-                      );
-                    },
-                    child: GestureDetector(
-                      key: const ValueKey<String>('tasbih-counter-button'),
-                      onTap: _incrementCount,
-                      onLongPress: _decrementCount,
-                      child: Container(
-                        width: 220,
-                        height: 220,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final outerSize = constraints.maxWidth.clamp(236.0, 292.0);
+                final ringSize = outerSize - 30;
+                final haloSize = outerSize - 54;
+                final buttonSize = outerSize - 72;
+
+                return SizedBox(
+                  width: outerSize,
+                  height: outerSize,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: progress),
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, animatedProgress, child) {
+                          return SizedBox(
+                            width: ringSize,
+                            height: ringSize,
+                            child: CircularProgressIndicator(
+                              value: animatedProgress,
+                              strokeWidth: 14,
+                              backgroundColor: const Color(0xFFE7DED0),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppColors.emerald,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      Container(
+                        width: haloSize,
+                        height: haloSize,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: counterGradient,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (_justCompletedRound
-                                      ? AppColors.gold
-                                      : AppColors.emerald)
-                                  .withValues(alpha: 0.26),
-                              blurRadius: 30,
-                              offset: const Offset(0, 18),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
-                              transitionBuilder: (child, animation) {
-                                return ScaleTransition(
-                                  scale: Tween<double>(
-                                    begin: 0.9,
-                                    end: 1,
-                                  ).animate(animation),
-                                  child: FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  ),
-                                );
-                              },
-                              child: Text(
-                                '$_count',
-                                key: ValueKey<int>(_count),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .displaySmall
-                                    ?.copyWith(
-                                      color: Colors.white,
-                                    ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
-                              child: Text(
-                                statusLabel,
-                                key: ValueKey<String>(statusLabel),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.92),
-                                    ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 220),
-                              child: Text(
-                                statusDetail,
-                                key: ValueKey<String>(statusDetail),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.78),
-                                    ),
-                              ),
-                            ),
-                          ],
+                          color: AppColors.white.withValues(alpha: 0.35),
                         ),
                       ),
-                    ),
+                      AnimatedBuilder(
+                        animation: _scaleAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale: _scaleAnimation.value,
+                            child: child,
+                          );
+                        },
+                        child: GestureDetector(
+                          key: const ValueKey<String>('tasbih-counter-button'),
+                          onTap: _incrementCount,
+                          onLongPress: _decrementCount,
+                          child: Container(
+                            width: buttonSize,
+                            height: buttonSize,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: counterGradient,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: (_justCompletedRound
+                                          ? AppColors.gold
+                                          : AppColors.emerald)
+                                      .withValues(alpha: 0.26),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 18),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  transitionBuilder: (child, animation) {
+                                    return ScaleTransition(
+                                      scale: Tween<double>(
+                                        begin: 0.9,
+                                        end: 1,
+                                      ).animate(animation),
+                                      child: FadeTransition(
+                                        opacity: animation,
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    '$_count',
+                                    key: ValueKey<int>(_count),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .displaySmall
+                                        ?.copyWith(
+                                          color: Colors.white,
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: Text(
+                                    statusLabel,
+                                    key: ValueKey<String>(statusLabel),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.92),
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: Text(
+                                    statusDetail,
+                                    key: ValueKey<String>(statusDetail),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.78),
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
             const SizedBox(height: 14),
             AnimatedSwitcher(
@@ -615,29 +657,44 @@ class _TasbihScreenState extends State<TasbihScreen>
               }).toList(),
             ),
             const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final statCards = <Widget>[
+                  _StatCard(
                     label: 'Current round',
                     value: '$_count / $_targetCount',
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
+                  _StatCard(
                     label: 'Today',
                     value: '$_dailyCompletedRounds rounds',
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
+                  _StatCard(
                     label: 'Streak',
                     value: '$_currentStreak days',
                   ),
-                ),
-              ],
+                ];
+
+                if (constraints.maxWidth < 560) {
+                  return Column(
+                    children: [
+                      for (final card in statCards) ...[
+                        SizedBox(width: double.infinity, child: card),
+                        if (card != statCards.last) const SizedBox(height: 10),
+                      ],
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(child: statCards[0]),
+                    const SizedBox(width: 12),
+                    Expanded(child: statCards[1]),
+                    const SizedBox(width: 12),
+                    Expanded(child: statCards[2]),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -658,9 +715,9 @@ class _TasbihScreenState extends State<TasbihScreen>
         const SizedBox(width: 12),
         Expanded(
           child: FilledButton.tonalIcon(
-            onPressed: _resetAll,
+            onPressed: _confirmResetAll,
             icon: const Icon(Icons.delete_sweep_rounded),
-            label: const Text('Reset all'),
+            label: Text(_isAdhkarSession ? 'Reset session' : 'Reset all'),
           ),
         ),
       ],
