@@ -195,6 +195,7 @@ class NotificationService {
 
   static Future<void> schedulePostPrayerQuranReminders({
     required List<PrayerTimeInfo> prayerTimes,
+    Map<String, bool> enabledPrayers = const <String, bool>{},
     Duration delay = const Duration(minutes: 5),
   }) async {
     final plugin = _plugin;
@@ -204,6 +205,10 @@ class NotificationService {
     final now = tz.TZDateTime.now(tz.local);
 
     for (final prayerInfo in prayerTimes) {
+      if (!(enabledPrayers[prayerInfo.name] ?? true)) {
+        continue;
+      }
+
       final reminderTime = prayerInfo.time.add(delay);
       final scheduleTime = tz.TZDateTime.from(reminderTime, tz.local);
       if (!scheduleTime.isAfter(now)) {

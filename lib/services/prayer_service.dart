@@ -300,9 +300,7 @@ class PrayerService {
 
     if (!_adhanAlertsEnabled) {
       await NotificationService.cancelPrayerNotifications();
-      await NotificationService.schedulePostPrayerQuranReminders(
-        prayerTimes: prayerTimes,
-      );
+      await NotificationService.cancelPostPrayerQuranReminders();
       return;
     }
 
@@ -313,6 +311,7 @@ class PrayerService {
     );
     await NotificationService.schedulePostPrayerQuranReminders(
       prayerTimes: prayerTimes,
+      enabledPrayers: _enabledPrayerAlerts,
     );
   }
 

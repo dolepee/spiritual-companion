@@ -36,7 +36,7 @@ class LocationService {
     }
   }
 
-  static Future<void> startBackgroundTracking({
+  static Future<void> startLocationTracking({
     Future<void> Function()? onSignificantLocationChange,
   }) async {
     try {
@@ -76,7 +76,7 @@ class LocationService {
     }
   }
 
-  static Future<void> stopBackgroundTracking() async {
+  static Future<void> stopLocationTracking() async {
     await _positionSubscription?.cancel();
     _positionSubscription = null;
   }
