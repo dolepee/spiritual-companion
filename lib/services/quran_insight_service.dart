@@ -7,6 +7,8 @@ import '../models/quran.dart';
 import '../models/quran_insight.dart';
 
 class QuranInsightService {
+  static const Duration _networkTimeout = Duration(seconds: 12);
+
   static final NetworkAssetBundle _apiBundle = NetworkAssetBundle(
     Uri.parse('https://quranapi.pages.dev/api/'),
   );
@@ -45,9 +47,9 @@ class QuranInsightService {
       return _ibnKathirCache[cacheKey];
     }
 
-    final jsonString = await _apiBundle.loadString(
-      'tafsir/${ayah.surahNumber}_${ayah.numberInSurah}.json',
-    );
+    final jsonString = await _apiBundle
+        .loadString('tafsir/${ayah.surahNumber}_${ayah.numberInSurah}.json')
+        .timeout(_networkTimeout);
     final jsonData = json.decode(jsonString) as Map<String, dynamic>;
     final tafsir = parseIbnKathirTafsir(jsonData);
     _ibnKathirCache[cacheKey] = tafsir;
@@ -60,7 +62,9 @@ class QuranInsightService {
     final cached = _englishTranslationCache[surahNumber];
     if (cached != null) return cached;
 
-    final jsonString = await _apiBundle.loadString('$surahNumber.json');
+    final jsonString = await _apiBundle
+        .loadString('$surahNumber.json')
+        .timeout(_networkTimeout);
     final jsonData = json.decode(jsonString) as Map<String, dynamic>;
     final translations = parseEnglishTranslationMap(jsonData);
     _englishTranslationCache[surahNumber] = translations;
