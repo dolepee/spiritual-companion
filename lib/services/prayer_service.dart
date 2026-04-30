@@ -13,6 +13,11 @@ enum AdhanAlertMode {
   silent,
 }
 
+enum AsrCalculation {
+  standard,
+  hanafi,
+}
+
 class AdhanAlertOption {
   final AdhanAlertMode mode;
   final String title;
@@ -25,6 +30,18 @@ class AdhanAlertOption {
   });
 }
 
+class AsrCalculationOption {
+  final AsrCalculation calculation;
+  final String title;
+  final String subtitle;
+
+  const AsrCalculationOption({
+    required this.calculation,
+    required this.title,
+    required this.subtitle,
+  });
+}
+
 class PrayerService {
   static AudioPlayer? _audioPlayer;
   static PrayerTimesData? _currentPrayerTimes;
@@ -32,6 +49,7 @@ class PrayerService {
   static String? _lastNotifiedPrayer;
   static bool _adhanAlertsEnabled = true;
   static AdhanAlertMode _adhanMode = AdhanAlertMode.fullAdhan;
+  static AsrCalculation _asrCalculation = AsrCalculation.standard;
   static final Map<String, bool> _enabledPrayerAlerts = {
     'Fajr': true,
     'Dhuhr': true,
@@ -42,6 +60,7 @@ class PrayerService {
 
   static const String _adhanAlertsEnabledKey = 'adhan_alerts_enabled';
   static const String _adhanModeKey = 'adhan_alert_mode';
+  static const String _asrCalculationKey = 'asr_calculation';
   static const String _prayerToggleKeyPrefix = 'prayer_toggle_';
 
   static const List<AdhanAlertOption> adhanAlertOptions = [
@@ -62,9 +81,24 @@ class PrayerService {
     ),
   ];
 
+  static const List<AsrCalculationOption> asrCalculationOptions = [
+    AsrCalculationOption(
+      calculation: AsrCalculation.standard,
+      title: 'Standard',
+      subtitle:
+          'Uses the common shadow-length method used by Shafi, Maliki, and Hanbali calendars.',
+    ),
+    AsrCalculationOption(
+      calculation: AsrCalculation.hanafi,
+      title: 'Hanafi',
+      subtitle: 'Uses the later Hanafi Asr time.',
+    ),
+  ];
+
   static PrayerTimesData? get currentPrayerTimes => _currentPrayerTimes;
   static bool get adhanAlertsEnabled => _adhanAlertsEnabled;
   static AdhanAlertMode get adhanMode => _adhanMode;
+  static AsrCalculation get asrCalculation => _asrCalculation;
   static Map<String, bool> get enabledPrayerAlerts =>
       Map<String, bool>.from(_enabledPrayerAlerts);
 
@@ -89,7 +123,7 @@ class PrayerService {
     try {
       final now = DateTime.now();
       final params = CalculationMethod.muslim_world_league.getParameters();
-      params.madhab = Madhab.hanafi;
+      params.madhab = _madhabForAsr(_asrCalculation);
 
       final prayerTimes = PrayerTimes(
         LocationService.coordinates!,
@@ -133,7 +167,8 @@ class PrayerService {
     final allPrayers = _currentPrayerTimes!.getAllPrayerTimes();
 
     for (final prayerInfo in allPrayers) {
-      if (!_adhanAlertsEnabled || !(_enabledPrayerAlerts[prayerInfo.name] ?? true)) {
+      if (!_adhanAlertsEnabled ||
+          !(_enabledPrayerAlerts[prayerInfo.name] ?? true)) {
         continue;
       }
 
@@ -217,7 +252,15 @@ class PrayerService {
     await _schedulePrayerNotifications();
   }
 
-  static Future<void> setPrayerAlertEnabled(String prayerName, bool enabled) async {
+  static Future<void> setAsrCalculation(AsrCalculation calculation) async {
+    _asrCalculation = calculation;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_asrCalculationKey, calculation.name);
+    await calculatePrayerTimes();
+  }
+
+  static Future<void> setPrayerAlertEnabled(
+      String prayerName, bool enabled) async {
     _enabledPrayerAlerts[prayerName] = enabled;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('$_prayerToggleKeyPrefix$prayerName', enabled);
@@ -237,6 +280,14 @@ class PrayerService {
       );
     }
 
+    final asrCalculationName = prefs.getString(_asrCalculationKey);
+    if (asrCalculationName != null) {
+      _asrCalculation = AsrCalculation.values.firstWhere(
+        (calculation) => calculation.name == asrCalculationName,
+        orElse: () => AsrCalculation.standard,
+      );
+    }
+
     for (final prayerName in _enabledPrayerAlerts.keys.toList()) {
       _enabledPrayerAlerts[prayerName] =
           prefs.getBool('$_prayerToggleKeyPrefix$prayerName') ?? true;
@@ -249,6 +300,7 @@ class PrayerService {
 
     if (!_adhanAlertsEnabled) {
       await NotificationService.cancelPrayerNotifications();
+      await NotificationService.cancelPostPrayerQuranReminders();
       return;
     }
 
@@ -257,9 +309,23 @@ class PrayerService {
       enabledPrayers: _enabledPrayerAlerts,
       style: _notificationStyleForMode(_adhanMode),
     );
+    await NotificationService.schedulePostPrayerQuranReminders(
+      prayerTimes: prayerTimes,
+      enabledPrayers: _enabledPrayerAlerts,
+    );
   }
 
-  static PrayerNotificationStyle _notificationStyleForMode(AdhanAlertMode mode) {
+  static Madhab _madhabForAsr(AsrCalculation calculation) {
+    switch (calculation) {
+      case AsrCalculation.standard:
+        return Madhab.shafi;
+      case AsrCalculation.hanafi:
+        return Madhab.hanafi;
+    }
+  }
+
+  static PrayerNotificationStyle _notificationStyleForMode(
+      AdhanAlertMode mode) {
     switch (mode) {
       case AdhanAlertMode.fullAdhan:
         return PrayerNotificationStyle.adhan;

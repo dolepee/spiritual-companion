@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_theme.dart';
 import '../widgets/decorative_backdrop.dart';
+import 'tasbih_screen.dart';
 
 class AdhkarItem {
   const AdhkarItem({
@@ -80,6 +81,7 @@ class AdhkarScreen extends StatefulWidget {
 class _AdhkarScreenState extends State<AdhkarScreen>
     with TickerProviderStateMixin {
   static const String _completedKey = 'adhkar_completed_entries';
+  static const String _completedDateKey = 'adhkar_completed_entries_date';
 
   late TabController _tabController;
   final Map<String, GlobalKey> _entryKeys = <String, GlobalKey>{};
@@ -113,8 +115,17 @@ class _AdhkarScreenState extends State<AdhkarScreen>
 
   Future<void> _loadCompletionState() async {
     final prefs = await SharedPreferences.getInstance();
+    final todayKey = _dateKey(DateTime.now());
+    final storedDate = prefs.getString(_completedDateKey);
+    final completedEntries = storedDate == todayKey
+        ? (prefs.getStringList(_completedKey) ?? const <String>[]).toSet()
+        : <String>{};
+    if (storedDate != todayKey) {
+      await prefs.setStringList(_completedKey, const <String>[]);
+      await prefs.setString(_completedDateKey, todayKey);
+    }
     setState(() {
-      _completedEntries = (prefs.getStringList(_completedKey) ?? const <String>[]).toSet();
+      _completedEntries = completedEntries;
     });
   }
 
@@ -124,6 +135,7 @@ class _AdhkarScreenState extends State<AdhkarScreen>
       _completedKey,
       _completedEntries.toList()..sort(),
     );
+    await prefs.setString(_completedDateKey, _dateKey(DateTime.now()));
   }
 
   Future<void> _loadAdhkarContent() async {
@@ -249,7 +261,8 @@ class _AdhkarScreenState extends State<AdhkarScreen>
     required List<AdhkarItem> items,
   }) {
     final completedCount = items
-        .where((item) => _completedEntries.contains(_entryKey(sectionKey, item)))
+        .where(
+            (item) => _completedEntries.contains(_entryKey(sectionKey, item)))
         .length;
     final progress = items.isEmpty ? 0.0 : completedCount / items.length;
     final nextUnread = _nextUnreadItem(sectionKey, items);
@@ -346,17 +359,20 @@ class _AdhkarScreenState extends State<AdhkarScreen>
                           Expanded(
                             child: Text(
                               'Next unread: ${nextUnread.title.isEmpty ? 'Adhkar' : nextUnread.title}',
-                              style:
-                                  Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onPrimaryContainer,
-                                      ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimaryContainer,
+                                  ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           TextButton(
-                            onPressed: () => _jumpToEntry(sectionKey, nextUnread),
+                            onPressed: () =>
+                                _jumpToEntry(sectionKey, nextUnread),
                             child: const Text('Continue'),
                           ),
                         ],
@@ -435,6 +451,7 @@ class _AdhkarScreenState extends State<AdhkarScreen>
 
   Widget _buildAdhkarCard(String sectionKey, AdhkarItem item) {
     final completed = _completedEntries.contains(_entryKey(sectionKey, item));
+    final repeatTarget = _repeatTarget(item.repeatCount);
     final visibleFieldCount = [
       _showArabic && item.arabic.isNotEmpty,
       _showTranscription && item.transcription.isNotEmpty,
@@ -475,7 +492,9 @@ class _AdhkarScreenState extends State<AdhkarScreen>
                         fontWeight: FontWeight.w600,
                       ),
                 ),
-                if (item.repeatCount.isNotEmpty || item.uncertain || completed) ...[
+                if (item.repeatCount.isNotEmpty ||
+                    item.uncertain ||
+                    completed) ...[
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -553,7 +572,9 @@ class _AdhkarScreenState extends State<AdhkarScreen>
                   child: OutlinedButton.icon(
                     onPressed: () => _toggleCompleted(sectionKey, item),
                     icon: Icon(
-                      completed ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                      completed
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked,
                     ),
                     label: Text(completed ? 'Completed' : 'Mark complete'),
                   ),
@@ -569,6 +590,21 @@ class _AdhkarScreenState extends State<AdhkarScreen>
                 ),
               ],
             ),
+            if (repeatTarget != null) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => _openTasbihForAdhkar(
+                    sectionKey: sectionKey,
+                    item: item,
+                    target: repeatTarget,
+                  ),
+                  icon: const Icon(Icons.touch_app_rounded),
+                  label: Text('Count $repeatTarget in Tasbih'),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -585,6 +621,35 @@ class _AdhkarScreenState extends State<AdhkarScreen>
       }
     });
     await _saveCompletionState();
+  }
+
+  Future<void> _markCompletedFromCounter(
+    String sectionKey,
+    AdhkarItem item,
+  ) async {
+    final key = _entryKey(sectionKey, item);
+    if (!_completedEntries.contains(key) && mounted) {
+      setState(() => _completedEntries.add(key));
+      await _saveCompletionState();
+    }
+  }
+
+  void _openTasbihForAdhkar({
+    required String sectionKey,
+    required AdhkarItem item,
+    required int target,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => TasbihScreen(
+          initialDhikr: item.arabic.isNotEmpty ? item.arabic : item.title,
+          initialTargetCount: target,
+          sessionKey: 'adhkar:${_entryKey(sectionKey, item)}',
+          sessionTitle: item.title.isEmpty ? 'Adhkar counter' : item.title,
+          onSessionComplete: () => _markCompletedFromCounter(sectionKey, item),
+        ),
+      ),
+    );
   }
 
   AdhkarItem? _nextUnreadItem(String sectionKey, List<AdhkarItem> items) {
@@ -614,6 +679,22 @@ class _AdhkarScreenState extends State<AdhkarScreen>
 
   String _entryKey(String sectionKey, AdhkarItem item) {
     return '$sectionKey:${item.duaId}';
+  }
+
+  int? _repeatTarget(String repeatCount) {
+    if (repeatCount.trim().isEmpty) return null;
+    final lower = repeatCount.toLowerCase();
+    if (lower == 'once' || lower == 'one time') return 1;
+    final match = RegExp(r'\d+').firstMatch(repeatCount);
+    final parsed = match == null ? null : int.tryParse(match.group(0)!);
+    if (parsed == null || parsed <= 1) return null;
+    return parsed;
+  }
+
+  String _dateKey(DateTime date) {
+    return '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
   }
 
   Widget _buildFieldSection({

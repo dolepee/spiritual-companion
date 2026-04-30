@@ -13,7 +13,6 @@ import 'services/notification_service.dart';
 import 'services/location_service.dart';
 import 'services/prayer_service.dart';
 import 'services/quran_service.dart';
-import 'services/post_prayer_service.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -38,6 +37,12 @@ void main() async {
   } catch (_) {}
 
   try {
+    await LocationService.startLocationTracking(
+      onSignificantLocationChange: PrayerService.calculatePrayerTimes,
+    );
+  } catch (_) {}
+
+  try {
     await QuranService.initialize();
   } catch (_) {}
 
@@ -47,10 +52,6 @@ void main() async {
 
   try {
     await NotificationService.scheduleFridayReminders();
-  } catch (_) {}
-
-  try {
-    PostPrayerService.initialize();
   } catch (_) {}
 
   runApp(const SpiritualCompanionApp());
@@ -206,7 +207,8 @@ class _MainScreenState extends State<MainScreen> {
                       ),
                     ),
                   )
-                : const SizedBox.shrink(key: ValueKey<String>('main-nav-hidden')),
+                : const SizedBox.shrink(
+                    key: ValueKey<String>('main-nav-hidden')),
           );
         },
       ),

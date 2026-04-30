@@ -50,4 +50,34 @@ void main() {
       expect(find.text('Today 1/3'), findsOneWidget);
     },
   );
+
+  testWidgets('adhkar-linked counter resumes its saved session count', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'tasbih_session_adhkar:morning:Dua 1_count': 45,
+      'tasbih_session_adhkar:morning:Dua 1_target_count': 100,
+      'tasbih_total_count': 200,
+      'tasbih_completed_rounds': 2,
+      'tasbih_daily_completed_rounds': 0,
+      'tasbih_current_streak': 0,
+      'tasbih_last_completion_date': '',
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const TasbihScreen(
+          initialDhikr: 'Linked adhkar',
+          initialTargetCount: 100,
+          sessionKey: 'adhkar:morning:Dua 1',
+          sessionTitle: 'Morning adhkar counter',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('45'), findsOneWidget);
+    expect(find.text('55 remaining'), findsOneWidget);
+  });
 }

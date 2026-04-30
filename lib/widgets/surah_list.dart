@@ -31,7 +31,8 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
   @override
   void initState() {
     super.initState();
-    _pageController = TextEditingController(text: widget.currentPage.toString());
+    _pageController =
+        TextEditingController(text: widget.currentPage.toString());
   }
 
   @override
@@ -113,10 +114,12 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                   children: [
                     _LibraryPill(label: 'Page ${widget.currentPage}'),
                     _LibraryPill(
-                      label: 'Juz ${QuranService.getJuzForPage(widget.currentPage) ?? '-'}',
+                      label:
+                          'Juz ${QuranService.getJuzForPage(widget.currentPage) ?? '-'}',
                     ),
                     _LibraryPill(label: '${bookmarks.length} bookmarks'),
-                    _LibraryPill(label: QuranService.selectedReciterOption.name),
+                    _LibraryPill(
+                        label: QuranService.selectedReciterOption.name),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -244,6 +247,13 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                 onPressed: () => _selectPage(widget.currentPage),
                 icon: const Icon(Icons.history_rounded),
                 label: Text('Resume page ${widget.currentPage}'),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.tonalIcon(
+                onPressed: () =>
+                    _selectPage(QuranService.getFirstPageForSurah(18)),
+                icon: const Icon(Icons.calendar_today_rounded),
+                label: const Text('Friday Al-Kahf'),
               ),
               if (QuranService.bookmarkedPages.isNotEmpty) ...[
                 const SizedBox(height: 10),

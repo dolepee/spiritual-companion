@@ -18,6 +18,22 @@ void main() {
     QuranService.setReaderChromeVisible(true);
   });
 
+  test('Surah Al-Kahf opening ayahs are present in the local Quran asset', () {
+    final kahf = QuranService.getSurahByNumber(18);
+    expect(kahf, isNotNull);
+    expect(kahf!.ayahs.take(4).map((ayah) => ayah.numberInSurah), [1, 2, 3, 4]);
+
+    final firstPage = QuranService.getFirstPageForSurah(18);
+    final firstPageAyahs = QuranService.getAyahsForPage(firstPage);
+    expect(
+      firstPageAyahs
+          .where((ayah) => ayah.surahNumber == 18)
+          .take(4)
+          .map((ayah) => ayah.numberInSurah),
+      [1, 2, 3, 4],
+    );
+  });
+
   testWidgets('Quran reader toggles chrome and opens the manage sheet', (
     WidgetTester tester,
   ) async {

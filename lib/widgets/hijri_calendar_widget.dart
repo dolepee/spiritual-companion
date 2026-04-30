@@ -57,49 +57,53 @@ class _HijriCalendarWidgetState extends State<HijriCalendarWidget> {
 
   Widget _buildWeekdayHeaders() {
     const weekdays = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-    
+
     return Row(
-      children: weekdays.map((day) => Expanded(
-        child: Center(
-          child: Text(
-            day,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
+      children: weekdays
+          .map((day) => Expanded(
+                child: Center(
+                  child: Text(
+                    day,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                  ),
                 ),
-          ),
-        ),
-      )).toList(),
+              ))
+          .toList(),
     );
   }
 
   Widget _buildCalendarGrid() {
-    final daysInMonth = _getDaysInMonth(_displayMonth.hYear, _displayMonth.hMonth);
-    final firstWeekday = _getFirstWeekdayOfMonth(_displayMonth.hYear, _displayMonth.hMonth);
-    
+    final daysInMonth =
+        _getDaysInMonth(_displayMonth.hYear, _displayMonth.hMonth);
+    final firstWeekday =
+        _getFirstWeekdayOfMonth(_displayMonth.hYear, _displayMonth.hMonth);
+
     final rows = <Widget>[];
     var dayCount = 1;
 
     for (int week = 0; week < 6; week++) {
       final dayWidgets = <Widget>[];
-      
+
       for (int weekday = 0; weekday < 7; weekday++) {
         if (week == 0 && weekday < firstWeekday) {
           dayWidgets.add(const SizedBox());
         } else if (dayCount > daysInMonth) {
           dayWidgets.add(const SizedBox());
         } else {
-          final currentDate = HijriCalendar.addMonth(
-            _displayMonth.hYear,
-            _displayMonth.hMonth,
-          )..hDay = dayCount;
-          
+          final currentDate = HijriCalendar()
+            ..hYear = _displayMonth.hYear
+            ..hMonth = _displayMonth.hMonth
+            ..hDay = dayCount;
+
           final isSelected = widget.selectedDate.hYear == _displayMonth.hYear &&
-                           widget.selectedDate.hMonth == _displayMonth.hMonth &&
-                           widget.selectedDate.hDay == dayCount;
-          
+              widget.selectedDate.hMonth == _displayMonth.hMonth &&
+              widget.selectedDate.hDay == dayCount;
+
           final isToday = _isToday(currentDate);
-          
+
           dayWidgets.add(
             GestureDetector(
               onTap: () => widget.onDateSelected(currentDate),
@@ -129,7 +133,9 @@ class _HijriCalendarWidgetState extends State<HijriCalendarWidget> {
                           color: isSelected
                               ? Theme.of(context).colorScheme.onPrimary
                               : isToday
-                                  ? Theme.of(context).colorScheme.onPrimaryContainer
+                                  ? Theme.of(context)
+                                      .colorScheme
+                                      .onPrimaryContainer
                                   : Theme.of(context).colorScheme.onSurface,
                         ),
                   ),
@@ -140,9 +146,9 @@ class _HijriCalendarWidgetState extends State<HijriCalendarWidget> {
           dayCount++;
         }
       }
-      
+
       rows.add(Row(children: dayWidgets));
-      
+
       if (dayCount > daysInMonth) break;
     }
 
@@ -150,26 +156,29 @@ class _HijriCalendarWidgetState extends State<HijriCalendarWidget> {
   }
 
   int _getDaysInMonth(int year, int month) {
-    if (month == 12) {
-      return 30;
-    } else if (month % 2 == 1) {
-      return 30;
-    } else {
-      return 29;
-    }
+    final currentMonthStart = HijriCalendar().hijriToGregorian(year, month, 1);
+    final nextMonth = month == 12 ? 1 : month + 1;
+    final nextMonthYear = month == 12 ? year + 1 : year;
+    final nextMonthStart = HijriCalendar().hijriToGregorian(
+      nextMonthYear,
+      nextMonth,
+      1,
+    );
+
+    return nextMonthStart.difference(currentMonthStart).inDays;
   }
 
   int _getFirstWeekdayOfMonth(int year, int month) {
     final firstDay = HijriCalendar.addMonth(year, month);
     final gregorian = firstDay.hijriToGregorian(year, month, 1);
-    
+
     return (gregorian.weekday + 1) % 7;
   }
 
   bool _isToday(HijriCalendar date) {
     final today = HijriCalendar.now();
     return today.hYear == date.hYear &&
-           today.hMonth == date.hMonth &&
-           today.hDay == date.hDay;
+        today.hMonth == date.hMonth &&
+        today.hDay == date.hDay;
   }
 }

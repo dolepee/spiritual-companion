@@ -18,12 +18,36 @@ class _CalendarScreenState extends State<CalendarScreen> {
   late HijriCalendar _currentMonth;
 
   static const List<_IslamicEvent> _events = <_IslamicEvent>[
-    _IslamicEvent(month: 1, day: 1, title: 'Islamic New Year', subtitle: 'Opening day of Muharram'),
-    _IslamicEvent(month: 3, day: 12, title: 'Mawlid', subtitle: 'Observed by many communities'),
-    _IslamicEvent(month: 9, day: 1, title: 'Ramadan Begins', subtitle: 'Beginning of the month of fasting'),
-    _IslamicEvent(month: 10, day: 1, title: 'Eid al-Fitr', subtitle: 'Festival marking the end of Ramadan'),
-    _IslamicEvent(month: 12, day: 8, title: 'Days of Hajj', subtitle: 'Pilgrimage days begin'),
-    _IslamicEvent(month: 12, day: 10, title: 'Eid al-Adha', subtitle: 'Festival of sacrifice'),
+    _IslamicEvent(
+        month: 1,
+        day: 1,
+        title: 'Islamic New Year',
+        subtitle: 'Opening day of Muharram'),
+    _IslamicEvent(
+        month: 3,
+        day: 12,
+        title: 'Mawlid',
+        subtitle: 'Observed by many communities'),
+    _IslamicEvent(
+        month: 9,
+        day: 1,
+        title: 'Ramadan Begins',
+        subtitle: 'Beginning of the month of fasting'),
+    _IslamicEvent(
+        month: 10,
+        day: 1,
+        title: 'Eid al-Fitr',
+        subtitle: 'Festival marking the end of Ramadan'),
+    _IslamicEvent(
+        month: 12,
+        day: 8,
+        title: 'Days of Hajj',
+        subtitle: 'Pilgrimage days begin'),
+    _IslamicEvent(
+        month: 12,
+        day: 10,
+        title: 'Eid al-Adha',
+        subtitle: 'Festival of sacrifice'),
   ];
 
   @override
@@ -65,7 +89,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Hijri Calendar', style: Theme.of(context).textTheme.titleLarge),
+                      Text('Hijri Calendar',
+                          style: Theme.of(context).textTheme.titleLarge),
                       const SizedBox(height: 4),
                       Text(
                         'Select a date to compare Hijri and Gregorian timing.',
@@ -131,7 +156,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         border: Border.all(color: const Color(0xFFE8DDCE)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 26,
             offset: const Offset(0, 16),
           ),
@@ -178,7 +203,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               Expanded(
                 child: _DateMetric(
                   label: 'Events',
-                  value: _events.where((event) => event.month == todayHijri.hMonth).length.toString(),
+                  value: _events
+                      .where((event) => event.month == todayHijri.hMonth)
+                      .length
+                      .toString(),
                 ),
               ),
             ],
@@ -250,16 +278,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Selected Date', style: Theme.of(context).textTheme.titleLarge),
+            Text('Selected Date',
+                style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             _InfoRow(
               label: 'Hijri',
-              value: '${_selectedDate.hDay} ${_selectedDate.getLongMonthName()} ${_selectedDate.hYear} AH',
+              value:
+                  '${_selectedDate.hDay} ${_selectedDate.getLongMonthName()} ${_selectedDate.hYear} AH',
             ),
             const SizedBox(height: 10),
             _InfoRow(
               label: 'Gregorian',
-              value: '${gregorian.day} ${_monthName(gregorian.month)} ${gregorian.year}',
+              value:
+                  '${gregorian.day} ${_monthName(gregorian.month)} ${gregorian.year}',
             ),
             const SizedBox(height: 10),
             _InfoRow(
@@ -297,14 +328,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildEventsCard(BuildContext context, List<_IslamicEvent> currentMonthEvents) {
+  Widget _buildEventsCard(
+      BuildContext context, List<_IslamicEvent> currentMonthEvents) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Notable Dates', style: Theme.of(context).textTheme.titleLarge),
+            Text('Notable Dates',
+                style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
               currentMonthEvents.isEmpty
@@ -335,9 +368,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         ),
                         child: Text(
                           event.day.toString(),
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: AppColors.emerald,
-                              ),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    color: AppColors.emerald,
+                                  ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -345,9 +379,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(event.title, style: Theme.of(context).textTheme.titleMedium),
+                            Text(event.title,
+                                style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 2),
-                            Text(event.subtitle, style: Theme.of(context).textTheme.bodySmall),
+                            Text(event.subtitle,
+                                style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
                       ),
