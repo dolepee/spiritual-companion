@@ -141,8 +141,10 @@ class LocationService {
       permission = await Geolocator.requestPermission();
     }
 
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.unableToDetermine) {
+    if (!canAttemptLocationLookup(
+      permission: permission,
+      requestPermission: requestPermission,
+    )) {
       if (kDebugMode) print('Location permissions are denied');
       return false;
     }
@@ -153,6 +155,23 @@ class LocationService {
     }
 
     return true;
+  }
+
+  @visibleForTesting
+  static bool canAttemptLocationLookup({
+    required LocationPermission permission,
+    required bool requestPermission,
+  }) {
+    switch (permission) {
+      case LocationPermission.always:
+      case LocationPermission.whileInUse:
+        return true;
+      case LocationPermission.unableToDetermine:
+        return requestPermission;
+      case LocationPermission.denied:
+      case LocationPermission.deniedForever:
+        return false;
+    }
   }
 
   static void _setPosition(Position position, {bool markAsFresh = true}) {
