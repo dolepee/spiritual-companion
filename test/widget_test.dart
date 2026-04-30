@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spiritual_companion/main.dart';
+import 'package:spiritual_companion/services/notification_service.dart';
 import 'package:spiritual_companion/services/quran_service.dart';
 
 void main() {
@@ -10,6 +11,10 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await QuranService.initialize();
+  });
+
+  setUp(() {
+    QuranService.setReaderChromeVisible(true);
   });
 
   testWidgets('main navigation is visible', (WidgetTester tester) async {
@@ -23,7 +28,8 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
   });
 
-  testWidgets('Quran tab hides main navigation and exits back to the last tab', (
+  testWidgets('Quran tab hides main navigation and exits back to the last tab',
+      (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const SpiritualCompanionApp());
@@ -32,13 +38,49 @@ void main() {
     await tester.tap(find.text('Quran'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('main-nav-hidden')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('quran-reader-back')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('main-nav-hidden')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('quran-reader-back')),
+        findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('quran-reader-back')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey<String>('main-nav-visible')), findsOneWidget);
+    expect(
+        find.byKey(const ValueKey<String>('main-nav-visible')), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
   });
+
+  testWidgets(
+    'post-prayer Quran notification opens continuation page and saves next page',
+    (WidgetTester tester) async {
+      await QuranService.saveReadingProgress(42);
+
+      await tester.pumpWidget(const SpiritualCompanionApp());
+      await tester.pumpAndSettle();
+
+      NotificationService.debugHandleNotificationPayload(
+        'quran-after-prayer:Asr',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey<String>('main-nav-hidden')),
+          findsOneWidget);
+      expect(find.textContaining('Quran after Asr'), findsOneWidget);
+      expect(find.textContaining('page 42'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('post-prayer-complete-page')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('post-prayer-complete-page')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(QuranService.currentPage, 43);
+      expect(
+          find.textContaining('Next reminder starts page 43'), findsOneWidget);
+    },
+  );
 }

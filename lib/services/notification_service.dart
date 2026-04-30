@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -12,6 +14,12 @@ enum PrayerNotificationStyle {
 
 class NotificationService {
   static FlutterLocalNotificationsPlugin? _plugin;
+  static final StreamController<String> _notificationPayloadController =
+      StreamController<String>.broadcast();
+  static String? _pendingNotificationPayload;
+
+  static const String postPrayerQuranPayloadPrefix = 'quran-after-prayer:';
+  static const String quranReminderPayloadPrefix = 'quran-reminder:';
 
   static const Map<String, int> _prayerNotificationIds = {
     'Fajr': 1101,
@@ -92,7 +100,19 @@ class NotificationService {
       iOS: darwinInitSettings,
     );
 
-    await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+    await flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: _handleNotificationResponse,
+    );
+
+    final launchDetails =
+        await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+    final launchPayload = launchDetails?.notificationResponse?.payload;
+    if (launchDetails?.didNotificationLaunchApp == true &&
+        launchPayload != null &&
+        launchPayload.isNotEmpty) {
+      _pendingNotificationPayload = launchPayload;
+    }
 
     final androidPlugin =
         flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
@@ -114,6 +134,50 @@ class NotificationService {
           badge: true,
           sound: true,
         );
+  }
+
+  static Stream<String> get notificationPayloadStream =>
+      _notificationPayloadController.stream;
+
+  static String? takePendingNotificationPayload() {
+    final payload = _pendingNotificationPayload;
+    _pendingNotificationPayload = null;
+    return payload;
+  }
+
+  static bool isPostPrayerQuranPayload(String? payload) {
+    return payload?.startsWith(postPrayerQuranPayloadPrefix) ?? false;
+  }
+
+  static bool isQuranReminderPayload(String? payload) {
+    return isPostPrayerQuranPayload(payload) ||
+        (payload?.startsWith(quranReminderPayloadPrefix) ?? false);
+  }
+
+  static String? prayerNameFromPostPrayerPayload(String payload) {
+    if (!isPostPrayerQuranPayload(payload)) return null;
+    final prayerName = payload.substring(postPrayerQuranPayloadPrefix.length);
+    return prayerName.isEmpty ? null : prayerName;
+  }
+
+  @visibleForTesting
+  static void debugHandleNotificationPayload(String payload) {
+    _emitNotificationPayload(payload);
+  }
+
+  static void _handleNotificationResponse(NotificationResponse response) {
+    final payload = response.payload;
+    if (payload == null || payload.isEmpty) return;
+    _emitNotificationPayload(payload);
+  }
+
+  static void _emitNotificationPayload(String payload) {
+    if (_notificationPayloadController.hasListener) {
+      _notificationPayloadController.add(payload);
+      return;
+    }
+
+    _pendingNotificationPayload = payload;
   }
 
   static Future<void> _configureTimezone() async {
@@ -303,6 +367,7 @@ class NotificationService {
           icon: '@mipmap/ic_launcher',
         ),
       ),
+      payload: 'quran-reminder:$pageNumber',
     );
   }
 

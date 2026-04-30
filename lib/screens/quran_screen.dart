@@ -16,10 +16,14 @@ class QuranScreen extends StatefulWidget {
   const QuranScreen({
     super.key,
     this.initialSurah,
+    this.initialPage,
+    this.postPrayerPrayerName,
     this.onExitReader,
   });
 
   final Surah? initialSurah;
+  final int? initialPage;
+  final String? postPrayerPrayerName;
   final VoidCallback? onExitReader;
 
   @override
@@ -40,6 +44,7 @@ class _QuranScreenState extends State<QuranScreen> {
   bool _isAudioPlaying = QuranService.isAudioPlaying;
   bool _isChromeVisible = true;
   bool _showPageFlash = false;
+  bool _postPrayerPageCompleted = false;
   int? _playingSurah = QuranService.playingSurah;
   Duration _audioPosition = QuranService.currentAudioPosition;
   Duration _audioDuration = QuranService.currentAudioDuration ?? Duration.zero;
@@ -54,8 +59,7 @@ class _QuranScreenState extends State<QuranScreen> {
   @override
   void initState() {
     super.initState();
-    _currentPage =
-        widget.initialSurah?.ayahs.first.page ?? QuranService.currentPage;
+    _currentPage = _resolveInitialPage();
     _pageController = PageController(
       initialPage: _currentPage - 1,
       viewportFraction: 1,
@@ -101,6 +105,15 @@ class _QuranScreenState extends State<QuranScreen> {
     _selectedReciterId = QuranService.selectedReciterOption.id;
     _audioPosition = QuranService.currentAudioPosition;
     _audioDuration = QuranService.currentAudioDuration ?? Duration.zero;
+  }
+
+  int _resolveInitialPage() {
+    final requestedPage = widget.initialPage;
+    if (requestedPage != null) {
+      return requestedPage.clamp(1, QuranService.getTotalPages());
+    }
+
+    return widget.initialSurah?.ayahs.first.page ?? QuranService.currentPage;
   }
 
   void _applySystemUi(bool chromeVisible) {
@@ -286,6 +299,29 @@ class _QuranScreenState extends State<QuranScreen> {
     );
     if (!mounted || !_isChromeVisible) return;
     _scheduleAutoHide();
+  }
+
+  Future<void> _completePostPrayerPage() async {
+    final nextPage = await QuranService.markPageRead(_currentPage);
+    if (!mounted) return;
+
+    setState(() => _postPrayerPageCompleted = true);
+
+    if (nextPage != _currentPage) {
+      await _pageController.animateToPage(
+        nextPage - 1,
+        duration: const Duration(milliseconds: 360),
+        curve: Curves.easeOutCubic,
+      );
+    }
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text('Saved. Next reminder starts page $nextPage.'),
+      ),
+    );
   }
 
   @override
@@ -580,7 +616,60 @@ class _QuranScreenState extends State<QuranScreen> {
     return _buildOverlayChrome(
       visible: _isChromeVisible,
       hiddenOffset: const Offset(0, 0.12),
-      child: _buildPageNavigator(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.postPrayerPrayerName != null &&
+              !_postPrayerPageCompleted) ...[
+            _buildPostPrayerCompletion(context),
+            const SizedBox(height: 8),
+          ],
+          _buildPageNavigator(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostPrayerCompletion(BuildContext context) {
+    final prayerName = widget.postPrayerPrayerName ?? 'prayer';
+    return _ReaderChromeSurface(
+      padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.emerald.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(
+              Icons.auto_stories_rounded,
+              size: 19,
+              color: AppColors.emerald,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Quran after $prayerName - page $_currentPage',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton.icon(
+            key: const ValueKey<String>('post-prayer-complete-page'),
+            onPressed: _completePostPrayerPage,
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: const Text('Mark read'),
+          ),
+        ],
+      ),
     );
   }
 
