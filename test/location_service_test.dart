@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:spiritual_companion/services/location_service.dart';
 
 void main() {
@@ -59,6 +60,43 @@ void main() {
       );
 
       expect(shouldRefresh, isTrue);
+    });
+  });
+
+  group('LocationService permission handling', () {
+    test('allows unableToDetermine to continue for foreground lookups', () {
+      final canAttempt = LocationService.canAttemptLocationLookup(
+        permission: LocationPermission.unableToDetermine,
+        requestPermission: true,
+      );
+
+      expect(canAttempt, isTrue);
+    });
+
+    test('blocks unableToDetermine for background lookups', () {
+      final canAttempt = LocationService.canAttemptLocationLookup(
+        permission: LocationPermission.unableToDetermine,
+        requestPermission: false,
+      );
+
+      expect(canAttempt, isFalse);
+    });
+
+    test('denied permissions still block location lookup', () {
+      expect(
+        LocationService.canAttemptLocationLookup(
+          permission: LocationPermission.denied,
+          requestPermission: true,
+        ),
+        isFalse,
+      );
+      expect(
+        LocationService.canAttemptLocationLookup(
+          permission: LocationPermission.deniedForever,
+          requestPermission: true,
+        ),
+        isFalse,
+      );
     });
   });
 }

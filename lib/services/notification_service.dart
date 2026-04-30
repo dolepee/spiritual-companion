@@ -84,19 +84,21 @@ class NotificationService {
   );
 
   static Future<void> initialize(
-    FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
-  ) async {
+    FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin, {
+    bool requestPermissions = true,
+    bool captureLaunchPayload = true,
+  }) async {
     _plugin = flutterLocalNotificationsPlugin;
     await refreshLocalTimezone();
 
     const androidInitSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-    const darwinInitSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+    final darwinInitSettings = DarwinInitializationSettings(
+      requestAlertPermission: requestPermissions,
+      requestBadgePermission: requestPermissions,
+      requestSoundPermission: requestPermissions,
     );
-    const initializationSettings = InitializationSettings(
+    final initializationSettings = InitializationSettings(
       android: androidInitSettings,
       iOS: darwinInitSettings,
     );
@@ -106,35 +108,41 @@ class NotificationService {
       onDidReceiveNotificationResponse: _handleNotificationResponse,
     );
 
-    final launchDetails =
-        await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
-    final launchPayload = launchDetails?.notificationResponse?.payload;
-    if (launchDetails?.didNotificationLaunchApp == true &&
-        launchPayload != null &&
-        launchPayload.isNotEmpty) {
-      _pendingNotificationPayload = launchPayload;
+    if (captureLaunchPayload) {
+      final launchDetails = await flutterLocalNotificationsPlugin
+          .getNotificationAppLaunchDetails();
+      final launchPayload = launchDetails?.notificationResponse?.payload;
+      if (launchDetails?.didNotificationLaunchApp == true &&
+          launchPayload != null &&
+          launchPayload.isNotEmpty) {
+        _pendingNotificationPayload = launchPayload;
+      }
     }
 
     final androidPlugin =
         flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
 
-    await androidPlugin?.requestNotificationsPermission();
-    await androidPlugin?.requestExactAlarmsPermission();
+    if (requestPermissions) {
+      await androidPlugin?.requestNotificationsPermission();
+      await androidPlugin?.requestExactAlarmsPermission();
+    }
     await androidPlugin?.createNotificationChannel(_prayerDefaultChannel);
     await androidPlugin?.createNotificationChannel(_prayerAdhanChannel);
     await androidPlugin?.createNotificationChannel(_prayerSilentChannel);
     await androidPlugin?.createNotificationChannel(_fridayChannel);
     await androidPlugin?.createNotificationChannel(_quranChannel);
 
-    await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+    if (requestPermissions) {
+      await flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>()
+          ?.requestPermissions(
+            alert: true,
+            badge: true,
+            sound: true,
+          );
+    }
   }
 
   static Stream<String> get notificationPayloadStream =>

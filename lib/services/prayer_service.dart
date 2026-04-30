@@ -109,9 +109,15 @@ class PrayerService {
     _startPrayerMonitoring();
   }
 
-  static Future<void> calculatePrayerTimes() async {
+  static Future<void> calculatePrayerTimes({
+    bool requestPermission = true,
+    bool highAccuracyLocation = true,
+  }) async {
     if (LocationService.coordinates == null) {
-      await LocationService.getCurrentLocation();
+      await LocationService.getCurrentLocation(
+        requestPermission: requestPermission,
+        highAccuracy: highAccuracyLocation,
+      );
       if (LocationService.coordinates == null) {
         if (kDebugMode) {
           print('Cannot calculate prayer times: location not available');
@@ -237,13 +243,31 @@ class PrayerService {
     await _playAdhan();
   }
 
-  static Future<void> refreshPrayerData({bool forceLocation = true}) async {
+  static Future<void> refreshPrayerData({
+    bool forceLocation = true,
+    bool requestPermission = true,
+    bool highAccuracyLocation = true,
+  }) async {
     if (forceLocation || LocationService.shouldRefreshCurrentLocation()) {
-      await LocationService.getCurrentLocation();
+      await LocationService.getCurrentLocation(
+        requestPermission: requestPermission,
+        highAccuracy: highAccuracyLocation,
+      );
     }
     await NotificationService.refreshLocalTimezone();
-    await calculatePrayerTimes();
+    await calculatePrayerTimes(
+      requestPermission: requestPermission,
+      highAccuracyLocation: highAccuracyLocation,
+    );
     await NotificationService.scheduleFridayReminders();
+  }
+
+  static Future<void> refreshForBackgroundTask() async {
+    await _loadSettings();
+    await refreshPrayerData(
+      requestPermission: false,
+      highAccuracyLocation: false,
+    );
   }
 
   static Future<void> refreshForLocationChange() async {
