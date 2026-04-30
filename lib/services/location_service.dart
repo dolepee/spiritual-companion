@@ -25,9 +25,13 @@ class LocationService {
     await getCurrentLocation();
   }
 
-  static Future<void> getCurrentLocation() async {
+  static Future<void> getCurrentLocation({
+    bool requestPermission = true,
+    bool highAccuracy = true,
+  }) async {
     try {
-      final hasAccess = await _ensureLocationAccess();
+      final hasAccess =
+          await _ensureLocationAccess(requestPermission: requestPermission);
       if (!hasAccess) return;
 
       final cachedPosition = await Geolocator.getLastKnownPosition();
@@ -36,7 +40,8 @@ class LocationService {
       }
 
       _currentPosition = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        desiredAccuracy:
+            highAccuracy ? LocationAccuracy.high : LocationAccuracy.medium,
         timeLimit: _locationTimeout,
       );
       _setPosition(_currentPosition!);
@@ -122,7 +127,9 @@ class LocationService {
     return movedFarEnough && updateIsFresh;
   }
 
-  static Future<bool> _ensureLocationAccess() async {
+  static Future<bool> _ensureLocationAccess({
+    bool requestPermission = true,
+  }) async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       if (kDebugMode) print('Location services are disabled.');
@@ -130,12 +137,14 @@ class LocationService {
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied && requestPermission) {
       permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        if (kDebugMode) print('Location permissions are denied');
-        return false;
-      }
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.unableToDetermine) {
+      if (kDebugMode) print('Location permissions are denied');
+      return false;
     }
 
     if (permission == LocationPermission.deniedForever) {

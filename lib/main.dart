@@ -11,6 +11,7 @@ import 'screens/quran_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/app_preferences_service.dart';
+import 'services/background_refresh_service.dart';
 import 'services/notification_service.dart';
 import 'services/location_service.dart';
 import 'services/prayer_service.dart';
@@ -28,6 +29,10 @@ void main() async {
 
   try {
     await NotificationService.initialize(flutterLocalNotificationsPlugin);
+  } catch (_) {}
+
+  try {
+    await BackgroundRefreshService.initialize();
   } catch (_) {}
 
   try {
