@@ -298,20 +298,18 @@ class PrayerService {
     final prayerTimes = _currentPrayerTimes?.getAllPrayerTimes();
     if (prayerTimes == null) return;
 
-    if (!_adhanAlertsEnabled) {
+    if (_adhanAlertsEnabled) {
+      await NotificationService.schedulePrayerNotifications(
+        prayerTimes: prayerTimes,
+        enabledPrayers: _enabledPrayerAlerts,
+        style: _notificationStyleForMode(_adhanMode),
+      );
+    } else {
       await NotificationService.cancelPrayerNotifications();
-      await NotificationService.cancelPostPrayerQuranReminders();
-      return;
     }
 
-    await NotificationService.schedulePrayerNotifications(
-      prayerTimes: prayerTimes,
-      enabledPrayers: _enabledPrayerAlerts,
-      style: _notificationStyleForMode(_adhanMode),
-    );
     await NotificationService.schedulePostPrayerQuranReminders(
       prayerTimes: prayerTimes,
-      enabledPrayers: _enabledPrayerAlerts,
     );
   }
 
