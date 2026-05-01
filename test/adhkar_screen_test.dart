@@ -124,6 +124,69 @@ void main() {
       ),
       findsNothing,
     );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('قُلْ هُوَ اللَّهُ أَحَدٌ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ النَّاسِ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('Qul huwal-laahu Ahad'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('Qul a\'oothu bi-Rabbil-falaq'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('Qul a\'oothu bi-Rabbin-naas'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('He is Allah, One'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('Lord of daybreak'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('Lord of mankind'),
+      ),
+      findsOneWidget,
+    );
 
     final copyButton = find.byKey(const ValueKey<String>('adhkar-copy-Dua 76'));
 
@@ -139,6 +202,15 @@ void main() {
     );
     expect(copiedText, isNot(contains('Dua 76')));
     expect(copiedText, contains('Repeat: 3x each'));
+    expect(copiedText, contains('سُورَةُ الْإِخْلَاصِ'));
+    expect(copiedText, contains('سُورَةُ الْفَلَقِ'));
+    expect(copiedText, contains('سُورَةُ النَّاسِ'));
+    expect(copiedText, contains('Qul huwal-laahu Ahad'));
+    expect(copiedText, contains('Qul a\'oothu bi-Rabbil-falaq'));
+    expect(copiedText, contains('Qul a\'oothu bi-Rabbin-naas'));
+    expect(copiedText, contains('He is Allah, One'));
+    expect(copiedText, contains('Lord of daybreak'));
+    expect(copiedText, contains('Lord of mankind'));
     expect(copiedText, isNot(contains('Review note:')));
 
     expect(find.text('Salawat upon the Prophet ﷺ'), findsOneWidget);
@@ -175,6 +247,69 @@ void main() {
         matching: find.text('Needs review'),
       ),
       findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('قُلْ هُوَ اللَّهُ أَحَدٌ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ النَّاسِ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('Qul huwal-laahu Ahad'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('Qul a\'oothu bi-Rabbil-falaq'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('Qul a\'oothu bi-Rabbin-naas'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('He is Allah, One'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('Lord of daybreak'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('Lord of mankind'),
+      ),
+      findsOneWidget,
     );
     expect(find.text('Salawat upon the Prophet ﷺ'), findsOneWidget);
   });
