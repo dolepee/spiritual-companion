@@ -30,6 +30,35 @@ class QuranReciterOption {
   });
 }
 
+class QuranSearchResult {
+  const QuranSearchResult({
+    required this.ayah,
+    required this.surah,
+    required this.matchLabel,
+  });
+
+  final Ayah ayah;
+  final Surah surah;
+  final String matchLabel;
+
+  String get verseKey => QuranService.verseKeyForAyah(ayah);
+  int get page => ayah.page;
+}
+
+class SavedAyahEntry {
+  const SavedAyahEntry({
+    required this.ayah,
+    required this.surah,
+    required this.note,
+  });
+
+  final Ayah ayah;
+  final Surah surah;
+  final String note;
+
+  String get verseKey => QuranService.verseKeyForAyah(ayah);
+}
+
 class QuranService {
   static QuranData? _quranData;
   static int _currentPage = 1;
@@ -37,6 +66,8 @@ class QuranService {
   static const String _fontKey = 'quran_font_option';
   static const String _reciterKey = 'quran_reciter_option';
   static const String _bookmarksKey = 'quran_bookmarked_pages';
+  static const String _savedAyahsKey = 'quran_saved_ayahs';
+  static const String _ayahNotesKey = 'quran_ayah_notes';
   static const String _tajweedEnabledKey = 'quran_tajweed_enabled';
 
   static final AudioPlayer _audioPlayer = AudioPlayer();
@@ -47,6 +78,8 @@ class QuranService {
   static String _selectedReciterId = 'alafasy';
   static bool _tajweedEnabled = true;
   static final Set<int> _bookmarkedPages = <int>{};
+  static final Set<String> _savedAyahKeys = <String>{};
+  static final Map<String, String> _ayahNotes = <String, String>{};
   static final ValueNotifier<bool> _readerChromeVisible =
       ValueNotifier<bool>(true);
 
@@ -110,6 +143,8 @@ class QuranService {
   static Stream<Duration> get positionStream => _audioPlayer.positionStream;
   static Stream<Duration?> get durationStream => _audioPlayer.durationStream;
   static Set<int> get bookmarkedPages => Set<int>.from(_bookmarkedPages);
+  static Set<String> get savedAyahKeys => Set<String>.from(_savedAyahKeys);
+  static int get savedAyahCount => _savedAyahKeys.length;
   static List<Surah> get allSurahs => _quranData?.surahs ?? const <Surah>[];
   static Duration get currentAudioPosition => _audioPlayer.position;
   static Duration? get currentAudioDuration => _audioPlayer.duration;
@@ -137,6 +172,7 @@ class QuranService {
     await loadReadingProgress();
     await loadPreferences();
     await loadBookmarks();
+    await loadSavedAyahs();
     _bindAudioState();
   }
 
@@ -204,6 +240,182 @@ class QuranService {
     return _bookmarkedPages.contains(pageNumber);
   }
 
+  static Future<void> loadSavedAyahs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _savedAyahKeys
+        ..clear()
+        ..addAll(prefs.getStringList(_savedAyahsKey) ?? const <String>[]);
+
+      final rawNotes = prefs.getString(_ayahNotesKey);
+      _ayahNotes.clear();
+      if (rawNotes != null && rawNotes.trim().isNotEmpty) {
+        final decoded = json.decode(rawNotes);
+        if (decoded is Map) {
+          for (final entry in decoded.entries) {
+            final key = entry.key.toString();
+            final value = entry.value?.toString().trim() ?? '';
+            if (value.isNotEmpty) {
+              _ayahNotes[key] = value;
+              _savedAyahKeys.add(key);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        print('Error loading saved Quran ayahs: $error');
+      }
+    }
+  }
+
+  static String verseKeyForAyah(Ayah ayah) {
+    return '${ayah.surahNumber}:${ayah.numberInSurah}';
+  }
+
+  static bool isAyahSaved(Ayah ayah) {
+    return _savedAyahKeys.contains(verseKeyForAyah(ayah));
+  }
+
+  static String getAyahNote(Ayah ayah) {
+    return _ayahNotes[verseKeyForAyah(ayah)] ?? '';
+  }
+
+  static Future<void> toggleSavedAyah(Ayah ayah) async {
+    final key = verseKeyForAyah(ayah);
+    if (_savedAyahKeys.contains(key)) {
+      _savedAyahKeys.remove(key);
+      _ayahNotes.remove(key);
+    } else {
+      _savedAyahKeys.add(key);
+    }
+    await _persistSavedAyahs();
+  }
+
+  static Future<void> setAyahNote(Ayah ayah, String note) async {
+    final key = verseKeyForAyah(ayah);
+    final trimmed = note.trim();
+    if (trimmed.isEmpty) {
+      _ayahNotes.remove(key);
+      if (!_savedAyahKeys.contains(key)) {
+        await _persistSavedAyahs();
+        return;
+      }
+    } else {
+      _ayahNotes[key] = trimmed;
+      _savedAyahKeys.add(key);
+    }
+    await _persistSavedAyahs();
+  }
+
+  static List<SavedAyahEntry> getSavedAyahs() {
+    final entries = <SavedAyahEntry>[];
+    for (final key in _savedAyahKeys) {
+      final ayah = getAyahByVerseKey(key);
+      if (ayah == null) continue;
+      final surah = getSurahByNumber(ayah.surahNumber);
+      if (surah == null) continue;
+      entries.add(
+        SavedAyahEntry(
+          ayah: ayah,
+          surah: surah,
+          note: _ayahNotes[key] ?? '',
+        ),
+      );
+    }
+    entries.sort((left, right) {
+      final surahCompare = left.ayah.surahNumber.compareTo(
+        right.ayah.surahNumber,
+      );
+      if (surahCompare != 0) return surahCompare;
+      return left.ayah.numberInSurah.compareTo(right.ayah.numberInSurah);
+    });
+    return entries;
+  }
+
+  static Ayah? getAyahByVerseKey(String verseKey) {
+    final parts = verseKey.split(':');
+    if (parts.length != 2) return null;
+    final surahNumber = int.tryParse(parts[0]);
+    final ayahNumber = int.tryParse(parts[1]);
+    if (surahNumber == null || ayahNumber == null) return null;
+
+    final surah = getSurahByNumber(surahNumber);
+    if (surah == null) return null;
+    try {
+      return surah.ayahs.firstWhere(
+        (ayah) => ayah.numberInSurah == ayahNumber,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static List<QuranSearchResult> searchAyahs(
+    String query, {
+    int limit = 40,
+  }) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty || _quranData == null) {
+      return const <QuranSearchResult>[];
+    }
+
+    final verseMatch =
+        RegExp(r'^(\d{1,3})\s*[:.\- ]\s*(\d{1,3})$').firstMatch(trimmed);
+    if (verseMatch != null) {
+      final ayah = getAyahByVerseKey(
+        '${verseMatch.group(1)}:${verseMatch.group(2)}',
+      );
+      final surah = ayah == null ? null : getSurahByNumber(ayah.surahNumber);
+      if (ayah != null && surah != null) {
+        return <QuranSearchResult>[
+          QuranSearchResult(
+            ayah: ayah,
+            surah: surah,
+            matchLabel: 'Verse reference',
+          ),
+        ];
+      }
+    }
+
+    final normalizedQuery = _normalizeSearchText(trimmed);
+    final results = <QuranSearchResult>[];
+    for (final surah in _quranData!.surahs) {
+      final surahText = _normalizeSearchText(
+        '${surah.number} ${surah.englishName} '
+        '${surah.englishNameTranslation} ${surah.revelationType}',
+      );
+      final surahMatches = surahText.contains(normalizedQuery);
+
+      for (final ayah in surah.ayahs) {
+        final verseKey = verseKeyForAyah(ayah);
+        final verseText = _normalizeSearchText(ayah.text);
+        final metaText = _normalizeSearchText(
+          '$verseKey page ${ayah.page} juz ${ayah.juz}',
+        );
+        final matchesVerse = verseText.contains(normalizedQuery);
+        final matchesMeta = metaText.contains(normalizedQuery);
+
+        if (!surahMatches && !matchesVerse && !matchesMeta) continue;
+
+        results.add(
+          QuranSearchResult(
+            ayah: ayah,
+            surah: surah,
+            matchLabel: matchesVerse
+                ? 'Arabic text'
+                : surahMatches
+                    ? surah.englishName
+                    : verseKey,
+          ),
+        );
+        if (results.length >= limit) return results;
+      }
+    }
+
+    return results;
+  }
+
   static List<Ayah> getAyahsForPage(int pageNumber) {
     if (_quranData == null) return [];
 
@@ -217,6 +429,28 @@ class QuranService {
     }
 
     return allAyahs;
+  }
+
+  static Future<void> _persistSavedAyahs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _savedAyahsKey,
+      (_savedAyahKeys.toList()..sort()),
+    );
+    await prefs.setString(_ayahNotesKey, json.encode(_ayahNotes));
+  }
+
+  static String _normalizeSearchText(String value) {
+    return value
+        .replaceFirst('\ufeff', '')
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'), '')
+        .replaceAll('ٱ', 'ا')
+        .replaceAll('إ', 'ا')
+        .replaceAll('أ', 'ا')
+        .replaceAll('آ', 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll('ة', 'ه')
+        .toLowerCase();
   }
 
   static String getSurahName(int surahNumber) {
