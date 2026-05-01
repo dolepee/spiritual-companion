@@ -56,4 +56,21 @@ void main() {
     expect(fourthSnapshot.quranPagesRead, 1);
     expect(fourthSnapshot.quranStreak, 1);
   });
+
+  test('clears visible Quran streak after a missed reading day', () async {
+    final dayOne = DateTime(2026, 5, 1);
+    final dayTwo = DateTime(2026, 5, 2);
+    final dayThree = DateTime(2026, 5, 3);
+
+    await WorshipProgressService.initialize(now: dayOne);
+    await WorshipProgressService.recordQuranPageRead(42, date: dayOne);
+
+    final secondSnapshot = await WorshipProgressService.snapshotForDate(dayTwo);
+    expect(secondSnapshot.quranStreak, 1);
+
+    final thirdSnapshot =
+        await WorshipProgressService.snapshotForDate(dayThree);
+    expect(thirdSnapshot.quranPagesRead, 0);
+    expect(thirdSnapshot.quranStreak, 0);
+  });
 }

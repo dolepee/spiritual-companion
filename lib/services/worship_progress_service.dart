@@ -192,8 +192,10 @@ class WorshipProgressService {
     if (_quranDate != dateKey) {
       _quranDate = dateKey;
       _quranPagesReadToday.clear();
+      _quranStreak = _activeStreakForDate(dateKey);
       await prefs.setString(_quranDateKey, dateKey);
       await prefs.setStringList(_quranPagesKey, const <String>[]);
+      await prefs.setInt(_quranStreakKey, _quranStreak);
     }
   }
 
@@ -205,7 +207,16 @@ class WorshipProgressService {
     if (_quranDate != dateKey) {
       _quranDate = dateKey;
       _quranPagesReadToday.clear();
+      _quranStreak = _activeStreakForDate(dateKey);
     }
+  }
+
+  static int _activeStreakForDate(String dateKey) {
+    final lastReadDate = _lastQuranReadDate;
+    if (lastReadDate == null) return 0;
+    if (lastReadDate == dateKey) return _quranStreak;
+    if (lastReadDate == _previousDateKey(dateKey)) return _quranStreak;
+    return 0;
   }
 
   static WorshipDaySnapshot _snapshotFor(String dateKey) {
@@ -222,5 +233,11 @@ class WorshipProgressService {
     return '${localDate.year.toString().padLeft(4, '0')}-'
         '${localDate.month.toString().padLeft(2, '0')}-'
         '${localDate.day.toString().padLeft(2, '0')}';
+  }
+
+  static String _previousDateKey(String dateKey) {
+    final parts = dateKey.split('-').map(int.parse).toList(growable: false);
+    final date = DateTime(parts[0], parts[1], parts[2]);
+    return _dateKey(date.subtract(const Duration(days: 1)));
   }
 }
