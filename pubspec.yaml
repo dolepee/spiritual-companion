@@ -48,6 +48,8 @@ flutter:
   assets:
     - assets/audio/
     - assets/quran.json
+    - assets/quran_translation_en_sahih.json
+    - assets/quran_tafsir_ar_muyassar.json
     - assets/adhkar_data.json
     - assets/adhkar.txt
 
