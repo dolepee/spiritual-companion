@@ -4,6 +4,7 @@ import '../app_theme.dart';
 import '../models/quran.dart';
 import '../services/quran_insight_service.dart';
 import '../services/quran_service.dart';
+import 'quran_understanding_sheet.dart';
 
 class QuranLibrarySheet extends StatefulWidget {
   const QuranLibrarySheet({
@@ -77,6 +78,24 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
     await QuranService.toggleSavedAyah(ayah);
     if (!mounted) return;
     setState(() {});
+  }
+
+  Future<void> _openAyahUnderstanding(Ayah ayah) async {
+    final pageAyahs = QuranService.getAyahsForPage(ayah.page);
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return QuranUnderstandingSheet(
+          pageNumber: ayah.page,
+          ayahs: pageAyahs.isEmpty ? <Ayah>[ayah] : pageAyahs,
+          arabicFontFamily: QuranService.selectedFontOption.fontFamily,
+          initialAyah: ayah,
+        );
+      },
+    );
   }
 
   Future<void> _editAyahNote(Ayah ayah, Surah surah) async {
@@ -769,7 +788,9 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                 ),
               ],
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   OutlinedButton.icon(
                     onPressed: () => _toggleSavedAyah(ayah),
@@ -780,7 +801,11 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                     ),
                     label: Text(saved ? 'Saved' : 'Save ayah'),
                   ),
-                  const SizedBox(width: 10),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _openAyahUnderstanding(ayah),
+                    icon: const Icon(Icons.translate_rounded),
+                    label: const Text('Tafsir'),
+                  ),
                   FilledButton.tonalIcon(
                     onPressed: () => _editAyahNote(ayah, surah),
                     icon: const Icon(Icons.edit_note_rounded),

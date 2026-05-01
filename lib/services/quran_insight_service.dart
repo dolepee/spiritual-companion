@@ -32,7 +32,9 @@ class QuranInsightService {
   static Future<List<QuranAyahTranslation>> getEnglishTranslationsForAyahs(
     List<Ayah> ayahs,
   ) async {
-    await _ensureEnglishTranslationsLoaded();
+    if (_englishTranslationByVerseKey.isEmpty) {
+      await _ensureEnglishTranslationsLoaded();
+    }
 
     return ayahs
         .map((ayah) {
@@ -48,7 +50,9 @@ class QuranInsightService {
   }
 
   static Future<String?> getEnglishTranslationForAyah(Ayah ayah) async {
-    await _ensureEnglishTranslationsLoaded();
+    if (_englishTranslationByVerseKey.isEmpty) {
+      await _ensureEnglishTranslationsLoaded();
+    }
     return getCachedEnglishTranslation(ayah);
   }
 
@@ -57,7 +61,9 @@ class QuranInsightService {
   }
 
   static Future<QuranTafsirEntry?> getArabicMuyassarTafsir(Ayah ayah) async {
-    await _ensureArabicTafsirLoaded();
+    if (_arabicTafsirByVerseKey.isEmpty) {
+      await _ensureArabicTafsirLoaded();
+    }
     final content = _arabicTafsirByVerseKey[_verseKeyForAyah(ayah)]?.trim();
     if (content == null || content.isEmpty) return null;
 

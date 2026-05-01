@@ -8,6 +8,7 @@ import 'package:spiritual_companion/services/quran_service.dart';
 import 'package:spiritual_companion/services/quran_tajweed_service.dart';
 import 'package:spiritual_companion/services/worship_progress_service.dart';
 import 'package:spiritual_companion/widgets/quran_page_viewer.dart';
+import 'package:spiritual_companion/widgets/quran_understanding_sheet.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -87,11 +88,54 @@ void main() {
     expect(find.text('Saved'), findsOneWidget);
     expect(find.text('Search Quran'), findsOneWidget);
 
+    await tester.enterText(find.byType(TextField).last, 'Lord of the worlds');
+    await tester.pumpAndSettle();
+
+    expect(find.text('English meaning'), findsOneWidget);
+    expect(find.text('Tafsir'), findsOneWidget);
+
     await tester.tap(find.text('Reader'));
     await tester.pumpAndSettle();
 
     expect(find.text('Reader settings'), findsOneWidget);
     expect(find.text('Color-coded tajweed'), findsOneWidget);
+  });
+
+  testWidgets('Quran understanding sheet highlights a selected ayah', (
+    WidgetTester tester,
+  ) async {
+    final selectedAyah = QuranService.getAyahByVerseKey('1:2');
+    expect(selectedAyah, isNotNull);
+    expect(
+      QuranInsightService.getCachedEnglishTranslation(selectedAyah!),
+      contains('Lord of the worlds'),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: QuranUnderstandingSheet(
+            pageNumber: selectedAyah.page,
+            ayahs: QuranService.getAyahsForPage(selectedAyah.page),
+            arabicFontFamily: QuranService.selectedFontOption.fontFamily,
+            initialAyah: selectedAyah,
+          ),
+        ),
+      ),
+    );
+
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    expect(find.text('Al-Faatiha 2'), findsWidgets);
+    expect(find.text('Selected ayah', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('Selected ayah shown first'), findsOneWidget);
+    expect(
+      find.textContaining('Lord of the worlds', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Quran reader can toggle tajweed colors and open the guide', (
