@@ -27,6 +27,11 @@ void main() {
       surahResults.any((result) => result.surah.englishName == 'Al-Kahf'),
       isTrue,
     );
+
+    final meaningResults = QuranService.searchAyahs('Lord of the worlds');
+    expect(meaningResults, isNotEmpty);
+    expect(meaningResults.first.verseKey, '1:2');
+    expect(meaningResults.first.matchLabel, 'English meaning');
   });
 
   test('search normalizes Arabic diacritics and common letters', () {

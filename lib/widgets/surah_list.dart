@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
 import '../models/quran.dart';
+import '../services/quran_insight_service.dart';
 import '../services/quran_service.dart';
 
 class QuranLibrarySheet extends StatefulWidget {
@@ -692,6 +693,7 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
   }) {
     final saved = QuranService.isAyahSaved(ayah);
     final noteText = note.isEmpty ? QuranService.getAyahNote(ayah) : note;
+    final translation = QuranInsightService.getCachedEnglishTranslation(ayah);
 
     return Material(
       color: AppColors.cream,
@@ -727,6 +729,18 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                       height: 1.7,
                     ),
               ),
+              if (translation != null && translation.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  translation,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.slate,
+                        height: 1.42,
+                      ),
+                ),
+              ],
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,

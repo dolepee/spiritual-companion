@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spiritual_companion/app_theme.dart';
 import 'package:spiritual_companion/screens/quran_screen.dart';
+import 'package:spiritual_companion/services/quran_insight_service.dart';
 import 'package:spiritual_companion/services/quran_service.dart';
 import 'package:spiritual_companion/services/quran_tajweed_service.dart';
 import 'package:spiritual_companion/services/worship_progress_service.dart';
@@ -50,6 +51,13 @@ void main() {
         theme: AppTheme.light(),
         home: const QuranScreen(),
       ),
+    );
+
+    final openingAyah = QuranService.getAyahByVerseKey('1:1');
+    expect(openingAyah, isNotNull);
+    expect(
+      QuranInsightService.getCachedEnglishTranslation(openingAyah!),
+      contains('In the name of Allah'),
     );
 
     await tester.pumpAndSettle();

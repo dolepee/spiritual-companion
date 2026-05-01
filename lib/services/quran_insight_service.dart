@@ -7,30 +7,36 @@ import '../models/quran.dart';
 import '../models/quran_insight.dart';
 
 class QuranInsightService {
+  static const String _englishTranslationAsset =
+      'assets/quran_translation_en_sahih.json';
+  static const String _arabicTafsirAsset =
+      'assets/quran_tafsir_ar_muyassar.json';
   static const Duration _networkTimeout = Duration(seconds: 12);
 
   static final NetworkAssetBundle _apiBundle = NetworkAssetBundle(
     Uri.parse('https://quranapi.pages.dev/api/'),
   );
 
-  static final Map<int, Map<int, String>> _englishTranslationCache =
-      <int, Map<int, String>>{};
+  static final Map<String, String> _englishTranslationByVerseKey =
+      <String, String>{};
+  static final Map<String, String> _arabicTafsirByVerseKey = <String, String>{};
   static final Map<String, QuranTafsirEntry?> _ibnKathirCache =
       <String, QuranTafsirEntry?>{};
+  static Future<void>? _englishTranslationLoad;
+  static Future<void>? _arabicTafsirLoad;
+
+  static Future<void> initialize() {
+    return _ensureEnglishTranslationsLoaded();
+  }
 
   static Future<List<QuranAyahTranslation>> getEnglishTranslationsForAyahs(
     List<Ayah> ayahs,
   ) async {
-    final surahNumbers = ayahs.map((ayah) => ayah.surahNumber).toSet();
-
-    await Future.wait(
-      surahNumbers.map(_getEnglishTranslationsForSurah),
-    );
+    await _ensureEnglishTranslationsLoaded();
 
     return ayahs
         .map((ayah) {
-          final text =
-              _englishTranslationCache[ayah.surahNumber]?[ayah.numberInSurah];
+          final text = getCachedEnglishTranslation(ayah);
           if (text == null || text.trim().isEmpty) return null;
           return QuranAyahTranslation.fromAyah(
             ayah: ayah,
@@ -39,6 +45,29 @@ class QuranInsightService {
         })
         .whereType<QuranAyahTranslation>()
         .toList(growable: false);
+  }
+
+  static Future<String?> getEnglishTranslationForAyah(Ayah ayah) async {
+    await _ensureEnglishTranslationsLoaded();
+    return getCachedEnglishTranslation(ayah);
+  }
+
+  static String? getCachedEnglishTranslation(Ayah ayah) {
+    return _englishTranslationByVerseKey[_verseKeyForAyah(ayah)];
+  }
+
+  static Future<QuranTafsirEntry?> getArabicMuyassarTafsir(Ayah ayah) async {
+    await _ensureArabicTafsirLoaded();
+    final content = _arabicTafsirByVerseKey[_verseKeyForAyah(ayah)]?.trim();
+    if (content == null || content.isEmpty) return null;
+
+    return QuranTafsirEntry(
+      author: 'Tafsir Muyassar',
+      groupVerse: null,
+      content: content,
+      sourceLabel: 'King Fahad Quran Complex',
+      isRtl: true,
+    );
   }
 
   static Future<QuranTafsirEntry?> getIbnKathirTafsir(Ayah ayah) async {
@@ -56,19 +85,47 @@ class QuranInsightService {
     return tafsir;
   }
 
-  static Future<Map<int, String>> _getEnglishTranslationsForSurah(
-    int surahNumber,
-  ) async {
-    final cached = _englishTranslationCache[surahNumber];
-    if (cached != null) return cached;
+  static Future<void> _ensureEnglishTranslationsLoaded() {
+    _englishTranslationLoad ??= _loadEnglishTranslations();
+    return _englishTranslationLoad!;
+  }
 
-    final jsonString = await _apiBundle
-        .loadString('$surahNumber.json')
-        .timeout(_networkTimeout);
-    final jsonData = json.decode(jsonString) as Map<String, dynamic>;
-    final translations = parseEnglishTranslationMap(jsonData);
-    _englishTranslationCache[surahNumber] = translations;
-    return translations;
+  static Future<void> _ensureArabicTafsirLoaded() {
+    _arabicTafsirLoad ??= _loadArabicTafsir();
+    return _arabicTafsirLoad!;
+  }
+
+  static Future<void> _loadEnglishTranslations() async {
+    final translationString = await _loadUtf8Asset(_englishTranslationAsset);
+    _englishTranslationByVerseKey
+      ..clear()
+      ..addAll(
+        parseVerseKeyTextMap(
+          json.decode(translationString) as Map<String, dynamic>,
+        ),
+      );
+  }
+
+  static Future<void> _loadArabicTafsir() async {
+    final tafsirString = await _loadUtf8Asset(_arabicTafsirAsset);
+    _arabicTafsirByVerseKey
+      ..clear()
+      ..addAll(
+        parseVerseKeyTextMap(
+          json.decode(tafsirString) as Map<String, dynamic>,
+        ),
+      );
+  }
+
+  static Future<String> _loadUtf8Asset(String assetPath) async {
+    final data = await rootBundle.load(assetPath);
+    return utf8.decode(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
+  }
+
+  static String _verseKeyForAyah(Ayah ayah) {
+    return '${ayah.surahNumber}:${ayah.numberInSurah}';
   }
 
   @visibleForTesting
@@ -81,6 +138,20 @@ class QuranInsightService {
     return <int, String>{
       for (var index = 0; index < rawTranslations.length; index += 1)
         index + 1: rawTranslations[index].toString(),
+    };
+  }
+
+  @visibleForTesting
+  static Map<String, String> parseVerseKeyTextMap(
+    Map<String, dynamic> jsonData,
+  ) {
+    final rawAyahs = jsonData['ayahs'];
+    if (rawAyahs is! Map) return const <String, String>{};
+
+    return <String, String>{
+      for (final entry in rawAyahs.entries)
+        if (entry.value != null && entry.value.toString().trim().isNotEmpty)
+          entry.key.toString(): entry.value.toString().trim(),
     };
   }
 
@@ -103,6 +174,7 @@ class QuranInsightService {
         author: 'Ibn Kathir',
         groupVerse: rawEntry['groupVerse']?.toString(),
         content: cleanTafsirText(content),
+        sourceLabel: 'Quran.com',
       );
     }
 
@@ -129,7 +201,6 @@ class QuranInsightService {
 
   @visibleForTesting
   static void clearCaches() {
-    _englishTranslationCache.clear();
     _ibnKathirCache.clear();
   }
 }

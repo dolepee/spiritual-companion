@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/quran.dart';
+import 'quran_insight_service.dart';
 import 'worship_progress_service.dart';
 
 class QuranFontOption {
@@ -173,6 +174,7 @@ class QuranService {
     await loadPreferences();
     await loadBookmarks();
     await loadSavedAyahs();
+    await QuranInsightService.initialize();
     _bindAudioState();
   }
 
@@ -390,13 +392,22 @@ class QuranService {
       for (final ayah in surah.ayahs) {
         final verseKey = verseKeyForAyah(ayah);
         final verseText = _normalizeSearchText(ayah.text);
+        final translationText = _normalizeSearchText(
+          QuranInsightService.getCachedEnglishTranslation(ayah) ?? '',
+        );
         final metaText = _normalizeSearchText(
           '$verseKey page ${ayah.page} juz ${ayah.juz}',
         );
         final matchesVerse = verseText.contains(normalizedQuery);
+        final matchesTranslation = translationText.contains(normalizedQuery);
         final matchesMeta = metaText.contains(normalizedQuery);
 
-        if (!surahMatches && !matchesVerse && !matchesMeta) continue;
+        if (!surahMatches &&
+            !matchesVerse &&
+            !matchesTranslation &&
+            !matchesMeta) {
+          continue;
+        }
 
         results.add(
           QuranSearchResult(
@@ -404,9 +415,11 @@ class QuranService {
             surah: surah,
             matchLabel: matchesVerse
                 ? 'Arabic text'
-                : surahMatches
-                    ? surah.englishName
-                    : verseKey,
+                : matchesTranslation
+                    ? 'English meaning'
+                    : surahMatches
+                        ? surah.englishName
+                        : verseKey,
           ),
         );
         if (results.length >= limit) return results;

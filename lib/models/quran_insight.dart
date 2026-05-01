@@ -30,10 +30,14 @@ class QuranTafsirEntry {
   final String author;
   final String? groupVerse;
   final String content;
+  final String sourceLabel;
+  final bool isRtl;
 
   const QuranTafsirEntry({
     required this.author,
     required this.groupVerse,
     required this.content,
+    this.sourceLabel = '',
+    this.isRtl = false,
   });
 }
