@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/quran.dart';
+import 'worship_progress_service.dart';
 
 class QuranFontOption {
   final String id;
@@ -314,6 +315,7 @@ class QuranService {
 
   static Future<int> markPageRead(int pageNumber) async {
     final nextPage = getPageAfter(pageNumber);
+    await WorshipProgressService.recordQuranPageRead(pageNumber);
     await saveReadingProgress(nextPage);
     return nextPage;
   }

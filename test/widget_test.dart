@@ -5,6 +5,7 @@ import 'package:spiritual_companion/main.dart';
 import 'package:spiritual_companion/services/notification_service.dart';
 import 'package:spiritual_companion/services/quran_service.dart';
 import 'package:spiritual_companion/services/quran_tajweed_service.dart';
+import 'package:spiritual_companion/services/worship_progress_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,8 +16,10 @@ void main() {
     await QuranService.initialize();
   });
 
-  setUp(() {
+  setUp(() async {
     QuranService.setReaderChromeVisible(true);
+    await WorshipProgressService.resetForTesting();
+    await WorshipProgressService.initialize();
   });
 
   testWidgets('main navigation is visible', (WidgetTester tester) async {
@@ -28,6 +31,8 @@ void main() {
     expect(find.text('Quran'), findsOneWidget);
     expect(find.text('Dates'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Daily Worship'), findsOneWidget);
+    expect(find.text('Salah today'), findsOneWidget);
   });
 
   testWidgets('Quran tab hides main navigation and exits back to the last tab',
@@ -81,6 +86,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(QuranService.currentPage, 43);
+      final worshipSnapshot =
+          await WorshipProgressService.snapshotForDate(DateTime.now());
+      expect(worshipSnapshot.quranPagesRead, 1);
       expect(
           find.textContaining('Next reminder starts page 43'), findsOneWidget);
     },
