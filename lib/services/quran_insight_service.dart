@@ -86,12 +86,18 @@ class QuranInsightService {
   }
 
   static Future<void> _ensureEnglishTranslationsLoaded() {
-    _englishTranslationLoad ??= _loadEnglishTranslations();
+    _englishTranslationLoad ??= _loadEnglishTranslations().catchError((error) {
+      _englishTranslationLoad = null;
+      throw error;
+    });
     return _englishTranslationLoad!;
   }
 
   static Future<void> _ensureArabicTafsirLoaded() {
-    _arabicTafsirLoad ??= _loadArabicTafsir();
+    _arabicTafsirLoad ??= _loadArabicTafsir().catchError((error) {
+      _arabicTafsirLoad = null;
+      throw error;
+    });
     return _arabicTafsirLoad!;
   }
 
@@ -201,6 +207,10 @@ class QuranInsightService {
 
   @visibleForTesting
   static void clearCaches() {
+    _englishTranslationByVerseKey.clear();
+    _arabicTafsirByVerseKey.clear();
     _ibnKathirCache.clear();
+    _englishTranslationLoad = null;
+    _arabicTafsirLoad = null;
   }
 }
