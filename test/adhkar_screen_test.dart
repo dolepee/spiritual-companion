@@ -124,6 +124,27 @@ void main() {
       ),
       findsNothing,
     );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('قُلْ هُوَ اللَّهُ أَحَدٌ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: dua76Card,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ النَّاسِ'),
+      ),
+      findsOneWidget,
+    );
 
     final copyButton = find.byKey(const ValueKey<String>('adhkar-copy-Dua 76'));
 
@@ -139,6 +160,9 @@ void main() {
     );
     expect(copiedText, isNot(contains('Dua 76')));
     expect(copiedText, contains('Repeat: 3x each'));
+    expect(copiedText, contains('سُورَةُ الْإِخْلَاصِ'));
+    expect(copiedText, contains('سُورَةُ الْفَلَقِ'));
+    expect(copiedText, contains('سُورَةُ النَّاسِ'));
     expect(copiedText, isNot(contains('Review note:')));
 
     expect(find.text('Salawat upon the Prophet ﷺ'), findsOneWidget);
@@ -175,6 +199,27 @@ void main() {
         matching: find.text('Needs review'),
       ),
       findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('قُلْ هُوَ اللَّهُ أَحَدٌ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: eveningCard,
+        matching: find.textContaining('قُلْ أَعُوذُ بِرَبِّ النَّاسِ'),
+      ),
+      findsOneWidget,
     );
     expect(find.text('Salawat upon the Prophet ﷺ'), findsOneWidget);
   });
