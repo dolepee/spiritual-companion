@@ -16,6 +16,7 @@ import 'services/notification_service.dart';
 import 'services/location_service.dart';
 import 'services/prayer_service.dart';
 import 'services/quran_service.dart';
+import 'services/worship_progress_service.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -51,6 +52,10 @@ void main() async {
 
   try {
     await QuranService.initialize();
+  } catch (_) {}
+
+  try {
+    await WorshipProgressService.initialize();
   } catch (_) {}
 
   try {

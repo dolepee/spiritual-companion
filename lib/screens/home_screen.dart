@@ -14,6 +14,7 @@ import '../screens/tasbih_screen.dart';
 import '../services/location_service.dart';
 import '../services/prayer_service.dart';
 import '../services/quran_service.dart';
+import '../services/worship_progress_service.dart';
 import '../widgets/decorative_backdrop.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -27,16 +28,19 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _ticker;
   DateTime _now = DateTime.now();
   PrayerTimeInfo? _nextPrayer;
+  WorshipDaySnapshot _worshipSnapshot = WorshipProgressService.todaySnapshot;
 
   @override
   void initState() {
     super.initState();
     _refreshPrayerState();
+    _refreshWorshipSnapshot();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
         _now = DateTime.now();
         _refreshPrayerState();
+        _worshipSnapshot = WorshipProgressService.todaySnapshot;
       });
     });
   }
@@ -49,6 +53,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _refreshPrayerState() {
     _nextPrayer = PrayerService.currentPrayerTimes?.getNextPrayer();
+  }
+
+  Future<void> _refreshWorshipSnapshot() async {
+    final snapshot = await WorshipProgressService.snapshotForDate(_now);
+    if (!mounted) return;
+    setState(() => _worshipSnapshot = snapshot);
+  }
+
+  Future<void> _togglePrayerComplete(String prayerName, bool completed) async {
+    await WorshipProgressService.setPrayerCompleted(prayerName, completed);
+    await _refreshWorshipSnapshot();
   }
 
   @override
@@ -72,6 +87,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildHeader(context),
                     const SizedBox(height: 18),
                     _buildHeroCard(context, hijri, dailyAyah),
+                    const SizedBox(height: 16),
+                    _buildWorshipDashboard(context),
                     const SizedBox(height: 16),
                     _buildDailyFlow(context, bookmarkedPages, dailyAyah),
                     const SizedBox(height: 24),
@@ -305,6 +322,121 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildWorshipDashboard(BuildContext context) {
+    final snapshot = _worshipSnapshot;
+    final currentPage = QuranService.currentPage;
+    final prayerProgressPercent =
+        (snapshot.prayerProgress * 100).round().clamp(0, 100);
+    final quranProgressPercent =
+        (snapshot.quranPageGoalProgress * 100).round().clamp(0, 100);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: const Color(0xFFECE2D3)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _SectionHeading(
+              title: 'Daily Worship',
+              subtitle:
+                  'A simple target: pray with awareness and read one Quran page after each salah.',
+            ),
+            const SizedBox(height: 18),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 640;
+                final prayerPanel = _WorshipProgressPanel(
+                  icon: Icons.task_alt_rounded,
+                  tone: const Color(0xFFEAF3ED),
+                  title: 'Salah today',
+                  value:
+                      '${snapshot.completedPrayerCount} / ${WorshipProgressService.prayerNames.length}',
+                  detail: '$prayerProgressPercent% marked',
+                  progress: snapshot.prayerProgress,
+                );
+                final quranPanel = _WorshipProgressPanel(
+                  icon: Icons.auto_stories_rounded,
+                  tone: const Color(0xFFF8EFD9),
+                  title: 'Quran pages',
+                  value: '${snapshot.quranPagesRead} / 5',
+                  detail: snapshot.quranStreak == 0
+                      ? 'Start today • $quranProgressPercent%'
+                      : '${snapshot.quranStreak} day streak • $quranProgressPercent%',
+                  progress: snapshot.quranPageGoalProgress,
+                );
+
+                if (isWide) {
+                  return Row(
+                    children: [
+                      Expanded(child: prayerPanel),
+                      const SizedBox(width: 12),
+                      Expanded(child: quranPanel),
+                    ],
+                  );
+                }
+
+                return Column(
+                  children: [
+                    prayerPanel,
+                    const SizedBox(height: 12),
+                    quranPanel,
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 18),
+            Text(
+              'Prayer checklist',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 9,
+              runSpacing: 9,
+              children: WorshipProgressService.prayerNames.map((prayerName) {
+                final completed = snapshot.isPrayerComplete(prayerName);
+                return FilterChip(
+                  selected: completed,
+                  showCheckmark: false,
+                  avatar: Icon(
+                    completed
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 18,
+                    color: completed ? AppColors.emerald : AppColors.slate,
+                  ),
+                  label: Text(prayerName),
+                  onSelected: (selected) =>
+                      _togglePrayerComplete(prayerName, selected),
+                );
+              }).toList(growable: false),
+            ),
+            const SizedBox(height: 16),
+            _ToolRow(
+              title: 'Read next Quran page',
+              subtitle:
+                  'Continue page $currentPage and keep the five-page daily rhythm moving.',
+              icon: Icons.menu_book_rounded,
+              onTap: () => _openScreen(context, const QuranScreen()),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -718,6 +850,87 @@ class _FlowPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
       ),
       child: child,
+    );
+  }
+}
+
+class _WorshipProgressPanel extends StatelessWidget {
+  const _WorshipProgressPanel({
+    required this.icon,
+    required this.tone,
+    required this.title,
+    required this.value,
+    required this.detail,
+    required this.progress,
+  });
+
+  final IconData icon;
+  final Color tone;
+  final String title;
+  final String value;
+  final String detail;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: tone,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.white.withValues(alpha: 0.62)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.white.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(icon, color: AppColors.emerald),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Text(
+                value,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: AppColors.emerald,
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: progress.clamp(0.0, 1.0),
+              minHeight: 7,
+              backgroundColor: AppColors.white.withValues(alpha: 0.70),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.emerald,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            detail,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.slate,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:spiritual_companion/app_theme.dart';
 import 'package:spiritual_companion/screens/quran_screen.dart';
 import 'package:spiritual_companion/services/quran_service.dart';
 import 'package:spiritual_companion/services/quran_tajweed_service.dart';
+import 'package:spiritual_companion/services/worship_progress_service.dart';
 import 'package:spiritual_companion/widgets/quran_page_viewer.dart';
 
 void main() {
@@ -19,6 +20,8 @@ void main() {
   setUp(() async {
     QuranService.setReaderChromeVisible(true);
     await QuranService.setTajweedEnabled(true);
+    await WorshipProgressService.resetForTesting();
+    await WorshipProgressService.initialize();
   });
 
   test('Surah Al-Kahf opening ayahs are present in the local Quran asset', () {
