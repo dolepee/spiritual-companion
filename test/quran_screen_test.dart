@@ -16,8 +16,9 @@ void main() {
     await QuranService.initialize();
   });
 
-  setUp(() {
+  setUp(() async {
     QuranService.setReaderChromeVisible(true);
+    await QuranService.setTajweedEnabled(true);
   });
 
   test('Surah Al-Kahf opening ayahs are present in the local Quran asset', () {
@@ -50,7 +51,9 @@ void main() {
 
     expect(find.byType(QuranPageViewer), findsWidgets);
     expect(QuranService.isReaderChromeVisible, isTrue);
-    expect(find.byIcon(Icons.translate_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.translate_rounded), findsWidgets);
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('Tajweed on'), findsOneWidget);
     expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
 
     await tester.tapAt(tester.getCenter(find.byType(QuranPageViewer).first));
@@ -72,5 +75,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Reader settings'), findsOneWidget);
+    expect(find.text('Color-coded tajweed'), findsOneWidget);
+  });
+
+  testWidgets('Quran reader can toggle tajweed colors and open the guide', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const QuranScreen(),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(QuranService.isTajweedEnabled, isTrue);
+    expect(find.text('Tajweed on'), findsOneWidget);
+
+    await tester.tap(find.text('Tajweed on'));
+    await tester.pumpAndSettle();
+
+    expect(QuranService.isTajweedEnabled, isFalse);
+    expect(find.text('Tajweed off'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tajweed colors'), findsOneWidget);
+    expect(find.text('Madd'), findsOneWidget);
   });
 }

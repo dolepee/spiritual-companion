@@ -9,6 +9,7 @@ import '../app_theme.dart';
 import '../models/quran.dart';
 import '../services/quran_service.dart';
 import '../widgets/quran_page_viewer.dart';
+import '../widgets/quran_tajweed_styles.dart';
 import '../widgets/quran_understanding_sheet.dart';
 import '../widgets/surah_list.dart';
 
@@ -43,6 +44,7 @@ class _QuranScreenState extends State<QuranScreen> {
   bool _audioBusy = false;
   bool _isAudioPlaying = QuranService.isAudioPlaying;
   bool _isChromeVisible = true;
+  bool _tajweedEnabled = QuranService.isTajweedEnabled;
   bool _showPageFlash = false;
   bool _postPrayerPageCompleted = false;
   int? _playingSurah = QuranService.playingSurah;
@@ -103,6 +105,7 @@ class _QuranScreenState extends State<QuranScreen> {
     _playingSurah = QuranService.playingSurah;
     _selectedFontId = QuranService.selectedFontOption.id;
     _selectedReciterId = QuranService.selectedReciterOption.id;
+    _tajweedEnabled = QuranService.isTajweedEnabled;
     _audioPosition = QuranService.currentAudioPosition;
     _audioDuration = QuranService.currentAudioDuration ?? Duration.zero;
   }
@@ -257,6 +260,31 @@ class _QuranScreenState extends State<QuranScreen> {
     setState(_syncFromService);
   }
 
+  Future<void> _setTajweedEnabled(bool enabled) async {
+    await QuranService.setTajweedEnabled(enabled);
+    if (!mounted) return;
+    setState(_syncFromService);
+  }
+
+  Future<void> _toggleTajweed() async {
+    await _setTajweedEnabled(!_tajweedEnabled);
+    if (!mounted) return;
+    _scheduleAutoHide();
+  }
+
+  Future<void> _showTajweedGuide() async {
+    _autoHideTimer?.cancel();
+    _setChromeVisible(true);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const _TajweedGuideSheet(),
+    );
+    if (!mounted || !_isChromeVisible) return;
+    _scheduleAutoHide();
+  }
+
   Future<void> _showManageSheet() async {
     _autoHideTimer?.cancel();
     _setChromeVisible(true);
@@ -272,6 +300,8 @@ class _QuranScreenState extends State<QuranScreen> {
           selectedReciterId: _selectedReciterId,
           onChangeFont: _changeFont,
           onChangeReciter: _changeReciter,
+          tajweedEnabled: _tajweedEnabled,
+          onChangeTajweed: _setTajweedEnabled,
         );
       },
     );
@@ -340,13 +370,17 @@ class _QuranScreenState extends State<QuranScreen> {
     final isPlayingCurrentSurah =
         _isAudioPlaying && _playingSurah == primarySurah?.number;
     final hasAudioOverlay = _playingSurah != null || _audioBusy;
+    final readerControlsInset =
+        widget.postPrayerPrayerName != null && !_postPrayerPageCompleted
+            ? 214.0
+            : 148.0;
     final horizontalInset =
         _isChromeVisible ? _visibleHorizontalInset : _immersiveHorizontalInset;
     final topInset = mediaPadding.top + (_isChromeVisible ? 56 : 2);
     final bottomInset = mediaPadding.bottom +
         (hasAudioOverlay
             ? (_isChromeVisible ? 94 : 68)
-            : (_isChromeVisible ? 14 : 6));
+            : (_isChromeVisible ? readerControlsInset : 6));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2EADB),
@@ -378,6 +412,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       arabicFontFamily:
                           QuranService.selectedFontOption.fontFamily,
                       immersive: !_isChromeVisible,
+                      showTajweed: _tajweedEnabled,
                       onToggleChrome: _toggleChrome,
                     ),
                   );
@@ -624,7 +659,45 @@ class _QuranScreenState extends State<QuranScreen> {
             _buildPostPrayerCompletion(context),
             const SizedBox(height: 8),
           ],
+          _buildReadingTools(context),
+          const SizedBox(height: 8),
           _buildPageNavigator(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReadingTools(BuildContext context) {
+    return _ReaderChromeSurface(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: _ReaderToolButton(
+              icon: Icons.translate_rounded,
+              label: 'Meaning',
+              onPressed: _showUnderstandingSheet,
+              tooltip: 'Translation and tafsir',
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _ReaderToolButton(
+              icon: Icons.palette_rounded,
+              label: _tajweedEnabled ? 'Tajweed on' : 'Tajweed off',
+              onPressed: _toggleTajweed,
+              selected: _tajweedEnabled,
+              tooltip: _tajweedEnabled
+                  ? 'Hide tajweed colors'
+                  : 'Show tajweed colors',
+            ),
+          ),
+          const SizedBox(width: 8),
+          _ReaderIconButton(
+            icon: Icons.info_outline_rounded,
+            onPressed: _showTajweedGuide,
+            tooltip: 'Tajweed colors',
+          ),
         ],
       ),
     );
@@ -1054,6 +1127,215 @@ class _ReaderIconButton extends StatelessWidget {
                   : activeColor,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReaderToolButton extends StatelessWidget {
+  const _ReaderToolButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    required this.tooltip,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final String tooltip;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? AppColors.emerald : AppColors.ink;
+    final background = selected
+        ? AppColors.emerald.withValues(alpha: 0.14)
+        : AppColors.ink.withValues(alpha: 0.055);
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: SizedBox(
+            height: 40,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: foreground),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: foreground,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TajweedGuideSheet extends StatelessWidget {
+  const _TajweedGuideSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+
+    return SafeArea(
+      top: false,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFFCF5),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x26000000),
+                  blurRadius: 28,
+                  offset: Offset(0, -12),
+                ),
+              ],
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD8CCB8),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppColors.emerald.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.palette_rounded,
+                          color: AppColors.emerald,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Tajweed colors',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: QuranTajweedStyles.legend
+                        .map((entry) => _TajweedLegendChip(entry: entry))
+                        .toList(growable: false),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TajweedLegendChip extends StatelessWidget {
+  const _TajweedLegendChip({required this.entry});
+
+  final QuranTajweedLegendEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 148, maxWidth: 220),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8F0E3),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE7DCCA)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: entry.color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 9),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    entry.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    entry.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.slate,
+                          fontSize: 11.5,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
