@@ -18,6 +18,8 @@ void main() {
   });
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await QuranService.loadSavedAyahs();
     QuranService.setReaderChromeVisible(true);
     await QuranService.setTajweedEnabled(true);
     await WorshipProgressService.resetForTesting();
@@ -73,6 +75,9 @@ void main() {
 
     expect(find.text('Manage your reading'), findsOneWidget);
     expect(find.text('Last read'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Search Quran'), findsOneWidget);
 
     await tester.tap(find.text('Reader'));
     await tester.pumpAndSettle();

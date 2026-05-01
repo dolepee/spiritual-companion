@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
+import '../models/quran.dart';
 import '../services/quran_service.dart';
 
 class QuranLibrarySheet extends StatefulWidget {
@@ -31,13 +32,16 @@ class QuranLibrarySheet extends StatefulWidget {
 
 class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
   late final TextEditingController _pageController;
+  late final TextEditingController _searchController;
   late bool _tajweedEnabled;
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _pageController =
         TextEditingController(text: widget.currentPage.toString());
+    _searchController = TextEditingController();
     _tajweedEnabled = widget.tajweedEnabled;
   }
 
@@ -52,6 +56,7 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
   @override
   void dispose() {
     _pageController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -67,16 +72,112 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
     _selectPage(boundedPage);
   }
 
+  Future<void> _toggleSavedAyah(Ayah ayah) async {
+    await QuranService.toggleSavedAyah(ayah);
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _editAyahNote(Ayah ayah, Surah surah) async {
+    final noteController =
+        TextEditingController(text: QuranService.getAyahNote(ayah));
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              decoration: const BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE0D5C2),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    '${surah.englishName} ${ayah.numberInSurah}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: noteController,
+                    minLines: 3,
+                    maxLines: 6,
+                    textInputAction: TextInputAction.newline,
+                    decoration: const InputDecoration(
+                      labelText: 'Reflection note',
+                      hintText: 'Write a short note',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            noteController.clear();
+                            Navigator.of(context).pop(true);
+                          },
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text('Clear'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).pop(true),
+                          icon: const Icon(Icons.check_rounded),
+                          label: const Text('Save'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    if (saved == true) {
+      await QuranService.setAyahNote(ayah, noteController.text);
+      if (!mounted) return;
+      setState(() {});
+    }
+    noteController.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final bookmarks = QuranService.bookmarkedPages.toList()..sort();
+    final savedAyahs = QuranService.getSavedAyahs();
 
     return SafeArea(
       top: false,
       child: FractionallySizedBox(
         heightFactor: 0.92,
         child: DefaultTabController(
-          length: 4,
+          length: 5,
           child: Container(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             decoration: const BoxDecoration(
@@ -132,6 +233,7 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                           'Juz ${QuranService.getJuzForPage(widget.currentPage) ?? '-'}',
                     ),
                     _LibraryPill(label: '${bookmarks.length} bookmarks'),
+                    _LibraryPill(label: '${savedAyahs.length} ayahs saved'),
                     _LibraryPill(
                         label: QuranService.selectedReciterOption.name),
                   ],
@@ -160,10 +262,13 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                 ),
                 const SizedBox(height: 18),
                 const TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
                   tabs: [
+                    Tab(text: 'Search'),
                     Tab(text: 'Surahs'),
                     Tab(text: 'Juz'),
-                    Tab(text: 'Bookmarks'),
+                    Tab(text: 'Saved'),
                     Tab(text: 'Reader'),
                   ],
                 ),
@@ -171,9 +276,10 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                 Expanded(
                   child: TabBarView(
                     children: [
+                      _buildSearchPane(context),
                       _buildSurahList(context),
                       _buildJuzList(context),
-                      _buildSavedList(context, bookmarks),
+                      _buildSavedList(context, bookmarks, savedAyahs),
                       _buildReaderPane(context),
                     ],
                   ),
@@ -183,6 +289,53 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildSearchPane(BuildContext context) {
+    final results = QuranService.searchAyahs(_searchQuery);
+    final hasQuery = _searchQuery.trim().isNotEmpty;
+
+    return Column(
+      children: [
+        TextField(
+          controller: _searchController,
+          decoration: const InputDecoration(
+            labelText: 'Search Quran',
+            prefixIcon: Icon(Icons.search_rounded),
+          ),
+          onChanged: (value) => setState(() => _searchQuery = value),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: !hasQuery
+              ? const _LibraryEmptyState(
+                  icon: Icons.search_rounded,
+                  title: 'Search the Quran',
+                  message: 'Find ayahs by Arabic text, surah, page, or verse.',
+                )
+              : results.isEmpty
+                  ? const _LibraryEmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'No matches',
+                      message: 'Try another word or verse reference.',
+                    )
+                  : ListView.separated(
+                      itemCount: results.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final result = results[index];
+                        return _buildAyahResultTile(
+                          context,
+                          ayah: result.ayah,
+                          surah: result.surah,
+                          trailingLabel: 'Page ${result.page}',
+                          matchLabel: result.matchLabel,
+                        );
+                      },
+                    ),
+        ),
+      ],
     );
   }
 
@@ -442,73 +595,258 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
     );
   }
 
-  Widget _buildSavedList(BuildContext context, List<int> bookmarks) {
-    if (bookmarks.isEmpty) {
-      return Center(
+  Widget _buildSavedList(
+    BuildContext context,
+    List<int> bookmarks,
+    List<SavedAyahEntry> savedAyahs,
+  ) {
+    if (bookmarks.isEmpty && savedAyahs.isEmpty) {
+      return const _LibraryEmptyState(
+        icon: Icons.bookmark_border_rounded,
+        title: 'No saved Quran items yet',
+        message: 'Saved pages, ayahs, and notes appear here.',
+      );
+    }
+
+    return ListView(
+      children: [
+        if (bookmarks.isNotEmpty) ...[
+          _SavedSectionHeading(
+            title: 'Page bookmarks',
+            count: bookmarks.length,
+          ),
+          const SizedBox(height: 10),
+          ...bookmarks.map((page) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _buildPageBookmarkTile(context, page),
+              )),
+          const SizedBox(height: 8),
+        ],
+        if (savedAyahs.isNotEmpty) ...[
+          _SavedSectionHeading(
+            title: 'Saved ayahs',
+            count: savedAyahs.length,
+          ),
+          const SizedBox(height: 10),
+          ...savedAyahs.map((entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _buildAyahResultTile(
+                  context,
+                  ayah: entry.ayah,
+                  surah: entry.surah,
+                  trailingLabel: entry.note.isEmpty ? 'Saved' : 'Note',
+                  note: entry.note,
+                ),
+              )),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPageBookmarkTile(BuildContext context, int page) {
+    return Material(
+      color: AppColors.cream,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: () => _selectPage(page),
+        borderRadius: BorderRadius.circular(22),
         child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          padding: const EdgeInsets.all(16),
+          child: Row(
             children: [
-              Icon(
-                Icons.bookmark_border_rounded,
-                size: 40,
-                color: Theme.of(context).colorScheme.outline,
+              const Icon(Icons.bookmark_rounded, color: AppColors.emerald),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Page $page',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      QuranService.getSurahNamesForPage(page),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                'No bookmarked pages yet.',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Bookmark any page from the reader and it will appear here.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
+              _LibraryPill(
+                label: 'Juz ${QuranService.getJuzForPage(page) ?? '-'}',
               ),
             ],
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
 
-    return ListView.separated(
-      itemCount: bookmarks.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (context, index) {
-        final page = bookmarks[index];
-        return Material(
-          color: AppColors.cream,
-          borderRadius: BorderRadius.circular(22),
-          child: InkWell(
-            onTap: () => _selectPage(page),
-            borderRadius: BorderRadius.circular(22),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+  Widget _buildAyahResultTile(
+    BuildContext context, {
+    required Ayah ayah,
+    required Surah surah,
+    required String trailingLabel,
+    String? matchLabel,
+    String note = '',
+  }) {
+    final saved = QuranService.isAyahSaved(ayah);
+    final noteText = note.isEmpty ? QuranService.getAyahNote(ayah) : note;
+
+    return Material(
+      color: AppColors.cream,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: () => _selectPage(ayah.page),
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  const Icon(Icons.bookmark_rounded, color: AppColors.emerald),
-                  const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Page $page',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          QuranService.getSurahNamesForPage(page),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
+                    child: Text(
+                      '${surah.englishName} ${ayah.numberInSurah}',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  _LibraryPill(
-                    label: 'Juz ${QuranService.getJuzForPage(page) ?? '-'}',
+                  _LibraryPill(label: trailingLabel),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                ayah.text.replaceFirst('\ufeff', ''),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontFamily: QuranService.selectedFontOption.fontFamily,
+                      height: 1.7,
+                    ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _LibraryPill(label: 'Page ${ayah.page}'),
+                  _LibraryPill(label: 'Juz ${ayah.juz}'),
+                  if (matchLabel != null) _LibraryPill(label: matchLabel),
+                ],
+              ),
+              if (noteText.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: 0.70),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    noteText,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.ink,
+                        ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => _toggleSavedAyah(ayah),
+                    icon: Icon(
+                      saved
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                    ),
+                    label: Text(saved ? 'Saved' : 'Save ayah'),
+                  ),
+                  const SizedBox(width: 10),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _editAyahNote(ayah, surah),
+                    icon: const Icon(Icons.edit_note_rounded),
+                    label: const Text('Note'),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedSectionHeading extends StatelessWidget {
+  const _SavedSectionHeading({
+    required this.title,
+    required this.count,
+  });
+
+  final String title;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
+        _LibraryPill(label: '$count'),
+      ],
+    );
+  }
+}
+
+class _LibraryEmptyState extends StatelessWidget {
+  const _LibraryEmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 40,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
