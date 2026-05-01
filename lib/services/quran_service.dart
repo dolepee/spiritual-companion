@@ -36,6 +36,7 @@ class QuranService {
   static const String _fontKey = 'quran_font_option';
   static const String _reciterKey = 'quran_reciter_option';
   static const String _bookmarksKey = 'quran_bookmarked_pages';
+  static const String _tajweedEnabledKey = 'quran_tajweed_enabled';
 
   static final AudioPlayer _audioPlayer = AudioPlayer();
   static bool _audioStateListenerAttached = false;
@@ -43,6 +44,7 @@ class QuranService {
   static int? _playingSurah;
   static String _selectedFontId = 'amiri';
   static String _selectedReciterId = 'alafasy';
+  static bool _tajweedEnabled = true;
   static final Set<int> _bookmarkedPages = <int>{};
   static final ValueNotifier<bool> _readerChromeVisible =
       ValueNotifier<bool>(true);
@@ -111,6 +113,7 @@ class QuranService {
   static Duration get currentAudioPosition => _audioPlayer.position;
   static Duration? get currentAudioDuration => _audioPlayer.duration;
   static bool get isReaderChromeVisible => _readerChromeVisible.value;
+  static bool get isTajweedEnabled => _tajweedEnabled;
   static ValueListenable<bool> get readerChromeVisibleListenable =>
       _readerChromeVisible;
 
@@ -327,6 +330,7 @@ class QuranService {
       _selectedFontId = prefs.getString(_fontKey) ?? fontOptions.first.id;
       _selectedReciterId =
           prefs.getString(_reciterKey) ?? reciterOptions.first.id;
+      _tajweedEnabled = prefs.getBool(_tajweedEnabledKey) ?? true;
     } catch (error) {
       if (kDebugMode) {
         print('Error loading Quran preferences: $error');
@@ -346,6 +350,12 @@ class QuranService {
     _selectedReciterId = reciterId;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_reciterKey, reciterId);
+  }
+
+  static Future<void> setTajweedEnabled(bool enabled) async {
+    _tajweedEnabled = enabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_tajweedEnabledKey, enabled);
   }
 
   static Future<void> jumpToPage(int pageNumber) async {

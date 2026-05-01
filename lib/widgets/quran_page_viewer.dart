@@ -5,6 +5,7 @@ import '../models/quran.dart';
 import '../models/quran_tajweed.dart';
 import '../services/quran_service.dart';
 import '../services/quran_tajweed_service.dart';
+import 'quran_tajweed_styles.dart';
 
 class QuranPageViewer extends StatelessWidget {
   const QuranPageViewer({
@@ -13,12 +14,14 @@ class QuranPageViewer extends StatelessWidget {
     this.arabicFontFamily,
     this.onToggleChrome,
     this.immersive = false,
+    this.showTajweed = true,
   });
 
   final int pageNumber;
   final String? arabicFontFamily;
   final VoidCallback? onToggleChrome;
   final bool immersive;
+  final bool showTajweed;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,17 @@ class QuranPageViewer extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
         ),
+      );
+    }
+
+    if (!showTajweed) {
+      return _QuranPageSurface(
+        pageNumber: pageNumber,
+        ayahs: ayahs,
+        tajweedByVerseKey: const <String, List<QuranTajweedSegment>>{},
+        arabicFontFamily: arabicFontFamily,
+        onToggleChrome: onToggleChrome,
+        immersive: immersive,
       );
     }
 
@@ -309,33 +323,7 @@ class _SurahPageSection extends StatelessWidget {
   }
 
   Color? _colorForTajweedClass(String? className) {
-    switch (className) {
-      case 'ham_wasl':
-      case 'slnt':
-        return const Color(0xFF718096);
-      case 'laam_shamsiyah':
-        return const Color(0xFFD97706);
-      case 'madda_normal':
-      case 'madda_permissible':
-      case 'madda_necessary':
-      case 'madda_obligatory':
-        return const Color(0xFF7C3AED);
-      case 'qlq':
-        return const Color(0xFFDC2626);
-      case 'ikhfa':
-      case 'ikhfa_shafawi':
-        return const Color(0xFF0F766E);
-      case 'ghunnah':
-        return const Color(0xFF16A34A);
-      case 'idgham_w_ghunnah':
-      case 'idgham_wo_ghunnah':
-      case 'idgham_shafawi':
-        return const Color(0xFF2563EB);
-      case 'iqlab':
-        return const Color(0xFFBE185D);
-      default:
-        return null;
-    }
+    return QuranTajweedStyles.colorForClass(className);
   }
 }
 

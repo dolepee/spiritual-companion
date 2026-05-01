@@ -12,6 +12,8 @@ class QuranLibrarySheet extends StatefulWidget {
     required this.selectedReciterId,
     required this.onChangeFont,
     required this.onChangeReciter,
+    required this.tajweedEnabled,
+    required this.onChangeTajweed,
   });
 
   final int currentPage;
@@ -20,6 +22,8 @@ class QuranLibrarySheet extends StatefulWidget {
   final String selectedReciterId;
   final ValueChanged<String?> onChangeFont;
   final ValueChanged<String?> onChangeReciter;
+  final bool tajweedEnabled;
+  final ValueChanged<bool> onChangeTajweed;
 
   @override
   State<QuranLibrarySheet> createState() => _QuranLibrarySheetState();
@@ -27,12 +31,22 @@ class QuranLibrarySheet extends StatefulWidget {
 
 class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
   late final TextEditingController _pageController;
+  late bool _tajweedEnabled;
 
   @override
   void initState() {
     super.initState();
     _pageController =
         TextEditingController(text: widget.currentPage.toString());
+    _tajweedEnabled = widget.tajweedEnabled;
+  }
+
+  @override
+  void didUpdateWidget(covariant QuranLibrarySheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.tajweedEnabled != widget.tajweedEnabled) {
+      _tajweedEnabled = widget.tajweedEnabled;
+    }
   }
 
   @override
@@ -222,6 +236,20 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
                     )
                     .toList(),
                 onChanged: widget.onChangeReciter,
+              ),
+              const SizedBox(height: 12),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.palette_rounded),
+                title: const Text('Color-coded tajweed'),
+                subtitle: const Text(
+                  'Show pronunciation rule colors directly inside ayahs.',
+                ),
+                value: _tajweedEnabled,
+                onChanged: (enabled) {
+                  setState(() => _tajweedEnabled = enabled);
+                  widget.onChangeTajweed(enabled);
+                },
               ),
             ],
           ),
