@@ -358,13 +358,19 @@ class PrayerService {
       } else {
         await NotificationService.cancelPrayerNotifications();
       }
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not schedule prayer notifications: $error');
+      }
+    }
 
+    try {
       await NotificationService.schedulePostPrayerQuranReminders(
         prayerTimes: prayerTimes,
       );
     } catch (error) {
       if (kDebugMode) {
-        print('Could not schedule prayer notifications: $error');
+        print('Could not schedule post-prayer Quran reminders: $error');
       }
     }
   }
