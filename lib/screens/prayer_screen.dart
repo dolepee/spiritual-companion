@@ -16,9 +16,11 @@ class PrayerScreen extends StatefulWidget {
   const PrayerScreen({
     super.key,
     this.refreshPrayerData,
+    this.listenToCompass,
   });
 
   final Future<void> Function()? refreshPrayerData;
+  final VoidCallback? listenToCompass;
 
   @override
   State<PrayerScreen> createState() => _PrayerScreenState();
@@ -89,6 +91,12 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 
   void _listenToCompass() {
+    final override = widget.listenToCompass;
+    if (override != null) {
+      override();
+      return;
+    }
+
     final eventStream = FlutterCompass.events;
     if (eventStream == null) {
       if (mounted) {
@@ -122,6 +130,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     });
     try {
       await _refreshPrayerData();
+      _listenToCompass();
       _loadSettingsFromService();
     } catch (_) {
       _loadError =
