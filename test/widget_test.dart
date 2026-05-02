@@ -31,6 +31,9 @@ void main() {
     expect(find.text('Quran'), findsOneWidget);
     expect(find.text('Dates'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Spiritual Companion'), findsOneWidget);
+    expect(find.text('Assalamu Alaikum'), findsNothing);
+    expect(find.text('Peace for your evening'), findsNothing);
     expect(find.text('Daily Worship'), findsOneWidget);
     expect(find.text('Salah today'), findsOneWidget);
   });
