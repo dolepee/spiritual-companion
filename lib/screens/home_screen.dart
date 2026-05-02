@@ -103,12 +103,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    final isMorning = _now.hour < 12;
-    final greeting = isMorning ? 'Assalamu Alaikum' : 'Peace for your evening';
-    final subline = isMorning
-        ? 'Begin with steadiness, remembrance, and clarity.'
-        : 'Close the day with calm prayer and a gentle Quran rhythm.';
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -117,12 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                greeting,
+                'Spiritual Companion',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 6),
               Text(
-                subline,
+                'Prayer, Quran, adhkar, and daily progress in one calm place.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: AppColors.slate,
                     ),
