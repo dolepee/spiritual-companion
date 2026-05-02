@@ -14,11 +14,13 @@ class QuranUnderstandingSheet extends StatefulWidget {
     required this.pageNumber,
     required this.ayahs,
     this.arabicFontFamily,
+    this.initialAyah,
   });
 
   final int pageNumber;
   final List<Ayah> ayahs;
   final String? arabicFontFamily;
+  final Ayah? initialAyah;
 
   @override
   State<QuranUnderstandingSheet> createState() =>
@@ -27,6 +29,7 @@ class QuranUnderstandingSheet extends StatefulWidget {
 
 class _QuranUnderstandingSheetState extends State<QuranUnderstandingSheet> {
   late Future<List<QuranAyahTranslation>> _translationsFuture;
+  late List<Ayah> _displayAyahs;
   String? _selectedPanelKey;
   _TafsirSource? _selectedSource;
   Future<QuranTafsirEntry?>? _tafsirFuture;
@@ -34,12 +37,41 @@ class _QuranUnderstandingSheetState extends State<QuranUnderstandingSheet> {
   @override
   void initState() {
     super.initState();
+    _displayAyahs = _prioritizeInitialAyah(widget.ayahs, widget.initialAyah);
     _translationsFuture =
-        QuranInsightService.getEnglishTranslationsForAyahs(widget.ayahs);
+        QuranInsightService.getEnglishTranslationsForAyahs(_displayAyahs);
+  }
+
+  static List<Ayah> _prioritizeInitialAyah(
+    List<Ayah> ayahs,
+    Ayah? initialAyah,
+  ) {
+    if (initialAyah == null) return ayahs;
+    if (ayahs.isEmpty) return <Ayah>[initialAyah];
+
+    final focusedKey = _verseKeyForAyah(initialAyah);
+    final remaining = <Ayah>[];
+    Ayah? focused;
+    for (final ayah in ayahs) {
+      if (_verseKeyForAyah(ayah) == focusedKey) {
+        focused = ayah;
+      } else {
+        remaining.add(ayah);
+      }
+    }
+
+    return <Ayah>[
+      focused ?? initialAyah,
+      ...remaining,
+    ];
+  }
+
+  static String _verseKeyForAyah(Ayah ayah) {
+    return '${ayah.surahNumber}:${ayah.numberInSurah}';
   }
 
   void _selectTafsir(Ayah ayah, _TafsirSource source) {
-    final verseKey = '${ayah.surahNumber}:${ayah.numberInSurah}';
+    final verseKey = _verseKeyForAyah(ayah);
     final panelKey = '$verseKey:${source.name}';
     setState(() {
       if (_selectedPanelKey == panelKey) {
@@ -91,7 +123,12 @@ class _QuranUnderstandingSheetState extends State<QuranUnderstandingSheet> {
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
-                _UnderstandingHeader(pageNumber: widget.pageNumber),
+                _UnderstandingHeader(
+                  pageNumber: widget.pageNumber,
+                  initialAyah: widget.initialAyah,
+                  initialAyahPrioritized:
+                      widget.initialAyah != null && _displayAyahs.length > 1,
+                ),
                 Expanded(
                   child: FutureBuilder<List<QuranAyahTranslation>>(
                     future: _translationsFuture,
@@ -107,7 +144,8 @@ class _QuranUnderstandingSheetState extends State<QuranUnderstandingSheet> {
                           onRetry: () {
                             setState(() {
                               _translationsFuture = QuranInsightService
-                                  .getEnglishTranslationsForAyahs(widget.ayahs);
+                                  .getEnglishTranslationsForAyahs(
+                                      _displayAyahs);
                             });
                           },
                         );
@@ -118,20 +156,23 @@ class _QuranUnderstandingSheetState extends State<QuranUnderstandingSheet> {
                             in snapshot.data ?? const <QuranAyahTranslation>[])
                           item.verseKey: item.text,
                       };
+                      final focusedKey = widget.initialAyah == null
+                          ? null
+                          : _verseKeyForAyah(widget.initialAyah!);
 
                       return ListView.separated(
                         padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
-                        itemCount: widget.ayahs.length,
+                        itemCount: _displayAyahs.length,
                         separatorBuilder: (context, index) =>
                             const SizedBox(height: 12),
                         itemBuilder: (context, index) {
-                          final ayah = widget.ayahs[index];
-                          final verseKey =
-                              '${ayah.surahNumber}:${ayah.numberInSurah}';
+                          final ayah = _displayAyahs[index];
+                          final verseKey = _verseKeyForAyah(ayah);
                           return _AyahUnderstandingTile(
                             ayah: ayah,
                             arabicFontFamily: widget.arabicFontFamily,
                             translation: translationsByVerseKey[verseKey],
+                            focused: focusedKey == verseKey,
                             selectedSource: _selectedPanelKey != null &&
                                     _selectedPanelKey!.startsWith('$verseKey:')
                                 ? _selectedSource
@@ -160,13 +201,28 @@ class _QuranUnderstandingSheetState extends State<QuranUnderstandingSheet> {
 }
 
 class _UnderstandingHeader extends StatelessWidget {
-  const _UnderstandingHeader({required this.pageNumber});
+  const _UnderstandingHeader({
+    required this.pageNumber,
+    required this.initialAyah,
+    required this.initialAyahPrioritized,
+  });
 
   final int pageNumber;
+  final Ayah? initialAyah;
+  final bool initialAyahPrioritized;
 
   @override
   Widget build(BuildContext context) {
     final surahLabel = QuranService.getSurahNamesForPage(pageNumber);
+    final focusedAyah = initialAyah;
+    final title = focusedAyah == null
+        ? 'Page $pageNumber'
+        : '${QuranService.getSurahName(focusedAyah.surahNumber)} ${focusedAyah.numberInSurah}';
+    final subtitlePrefix = focusedAyah == null
+        ? surahLabel
+        : initialAyahPrioritized
+            ? 'Selected ayah shown first - page $pageNumber'
+            : 'Page $pageNumber';
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
       child: Row(
@@ -189,7 +245,7 @@ class _UnderstandingHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Page $pageNumber',
+                  title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
@@ -197,7 +253,7 @@ class _UnderstandingHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$surahLabel - Saheeh translation - Tafsir Muyassar - Ibn Kathir',
+                  '$subtitlePrefix - Saheeh translation - Tafsir Muyassar - Ibn Kathir',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -223,6 +279,7 @@ class _AyahUnderstandingTile extends StatelessWidget {
     required this.ayah,
     required this.arabicFontFamily,
     required this.translation,
+    required this.focused,
     required this.selectedSource,
     required this.tafsirFuture,
     required this.onArabicTafsirPressed,
@@ -232,6 +289,7 @@ class _AyahUnderstandingTile extends StatelessWidget {
   final Ayah ayah;
   final String? arabicFontFamily;
   final String? translation;
+  final bool focused;
   final _TafsirSource? selectedSource;
   final Future<QuranTafsirEntry?>? tafsirFuture;
   final VoidCallback onArabicTafsirPressed;
@@ -241,33 +299,46 @@ class _AyahUnderstandingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final surahName = QuranService.getSurahName(ayah.surahNumber);
     final selected = selectedSource != null;
+    final active = selected || focused;
+    final backgroundColor = selected
+        ? AppColors.emerald.withValues(alpha: 0.075)
+        : focused
+            ? AppColors.gold.withValues(alpha: 0.12)
+            : const Color(0xFFF8F0E3);
+    final borderColor = selected
+        ? AppColors.emerald.withValues(alpha: 0.28)
+        : focused
+            ? AppColors.gold.withValues(alpha: 0.36)
+            : const Color(0xFFE7DCCA);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: selected
-            ? AppColors.emerald.withValues(alpha: 0.075)
-            : const Color(0xFFF8F0E3),
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: selected
-              ? AppColors.emerald.withValues(alpha: 0.28)
-              : const Color(0xFFE7DCCA),
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                '$surahName ${ayah.numberInSurah}',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.emerald,
-                    ),
+              Expanded(
+                child: Text(
+                  '$surahName ${ayah.numberInSurah}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: active ? AppColors.emerald : AppColors.ink,
+                      ),
+                ),
               ),
+              if (focused) ...[
+                const SizedBox(width: 8),
+                const _InlinePill(label: 'Selected ayah'),
+              ],
             ],
           ),
           const SizedBox(height: 8),
@@ -468,6 +539,31 @@ class _UnderstandingError extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _InlinePill extends StatelessWidget {
+  const _InlinePill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.white.withValues(alpha: 0.74),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: const Color(0xFFE4D7C4)),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: AppColors.emerald,
+              fontWeight: FontWeight.w800,
+            ),
       ),
     );
   }
