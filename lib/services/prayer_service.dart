@@ -259,7 +259,13 @@ class PrayerService {
       requestPermission: requestPermission,
       highAccuracyLocation: highAccuracyLocation,
     );
-    await NotificationService.scheduleFridayReminders();
+    try {
+      await NotificationService.scheduleFridayReminders();
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not schedule Friday reminders: $error');
+      }
+    }
   }
 
   static Future<void> refreshForBackgroundTask() async {
@@ -273,7 +279,13 @@ class PrayerService {
   static Future<void> refreshForLocationChange() async {
     await NotificationService.refreshLocalTimezone();
     await calculatePrayerTimes();
-    await NotificationService.scheduleFridayReminders();
+    try {
+      await NotificationService.scheduleFridayReminders();
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not schedule Friday reminders: $error');
+      }
+    }
   }
 
   static Future<void> setAdhanAlertsEnabled(bool enabled) async {
@@ -336,19 +348,25 @@ class PrayerService {
     final prayerTimes = _currentPrayerTimes?.getAllPrayerTimes();
     if (prayerTimes == null) return;
 
-    if (_adhanAlertsEnabled) {
-      await NotificationService.schedulePrayerNotifications(
-        prayerTimes: prayerTimes,
-        enabledPrayers: _enabledPrayerAlerts,
-        style: _notificationStyleForMode(_adhanMode),
-      );
-    } else {
-      await NotificationService.cancelPrayerNotifications();
-    }
+    try {
+      if (_adhanAlertsEnabled) {
+        await NotificationService.schedulePrayerNotifications(
+          prayerTimes: prayerTimes,
+          enabledPrayers: _enabledPrayerAlerts,
+          style: _notificationStyleForMode(_adhanMode),
+        );
+      } else {
+        await NotificationService.cancelPrayerNotifications();
+      }
 
-    await NotificationService.schedulePostPrayerQuranReminders(
-      prayerTimes: prayerTimes,
-    );
+      await NotificationService.schedulePostPrayerQuranReminders(
+        prayerTimes: prayerTimes,
+      );
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not schedule prayer notifications: $error');
+      }
+    }
   }
 
   static Madhab _madhabForAsr(AsrCalculation calculation) {

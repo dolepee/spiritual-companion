@@ -13,7 +13,12 @@ import '../widgets/decorative_backdrop.dart';
 import '../widgets/qibla_compass.dart';
 
 class PrayerScreen extends StatefulWidget {
-  const PrayerScreen({super.key});
+  const PrayerScreen({
+    super.key,
+    this.refreshPrayerData,
+  });
+
+  final Future<void> Function()? refreshPrayerData;
 
   @override
   State<PrayerScreen> createState() => _PrayerScreenState();
@@ -27,6 +32,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   bool _compassAvailable = false;
   bool _loading = true;
   bool _updating = false;
+  String? _loadError;
   DateTime _now = DateTime.now();
 
   bool _alertsEnabled = true;
@@ -54,14 +60,25 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
   Future<void> _initializeScreen() async {
     setState(() => _loading = true);
-    await PrayerService.refreshPrayerData();
-    _listenToCompass();
-    _loadSettingsFromService();
+    try {
+      await _refreshPrayerData();
+      _listenToCompass();
+      _loadSettingsFromService();
+      _loadError = null;
+    } catch (_) {
+      _loadError =
+          'Prayer data could not refresh. Check location access and try again.';
+    }
     if (!mounted) return;
     setState(() {
       _loading = false;
       _now = DateTime.now();
     });
+  }
+
+  Future<void> _refreshPrayerData() {
+    return widget.refreshPrayerData?.call() ??
+        PrayerService.refreshPrayerData();
   }
 
   void _loadSettingsFromService() {
@@ -99,14 +116,24 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 
   Future<void> _refreshAll() async {
-    setState(() => _updating = true);
-    await PrayerService.refreshPrayerData();
-    _loadSettingsFromService();
-    if (!mounted) return;
     setState(() {
-      _updating = false;
-      _now = DateTime.now();
+      _updating = true;
+      _loadError = null;
     });
+    try {
+      await _refreshPrayerData();
+      _loadSettingsFromService();
+    } catch (_) {
+      _loadError =
+          'Prayer data could not refresh. Check location access and try again.';
+    } finally {
+      if (mounted) {
+        setState(() {
+          _updating = false;
+          _now = DateTime.now();
+        });
+      }
+    }
   }
 
   Future<void> _toggleAlerts(bool enabled) async {
@@ -114,9 +141,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
       _alertsEnabled = enabled;
       _updating = true;
     });
-    await PrayerService.setAdhanAlertsEnabled(enabled);
-    if (!mounted) return;
-    setState(() => _updating = false);
+    try {
+      await PrayerService.setAdhanAlertsEnabled(enabled);
+    } finally {
+      if (mounted) {
+        setState(() => _updating = false);
+      }
+    }
   }
 
   Future<void> _selectAdhanMode(AdhanAlertMode mode) async {
@@ -124,9 +155,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
       _selectedMode = mode;
       _updating = true;
     });
-    await PrayerService.setAdhanMode(mode);
-    if (!mounted) return;
-    setState(() => _updating = false);
+    try {
+      await PrayerService.setAdhanMode(mode);
+    } finally {
+      if (mounted) {
+        setState(() => _updating = false);
+      }
+    }
   }
 
   Future<void> _selectAsrCalculation(AsrCalculation calculation) async {
@@ -134,13 +169,17 @@ class _PrayerScreenState extends State<PrayerScreen> {
       _asrCalculation = calculation;
       _updating = true;
     });
-    await PrayerService.setAsrCalculation(calculation);
-    _loadSettingsFromService();
-    if (!mounted) return;
-    setState(() {
-      _updating = false;
-      _now = DateTime.now();
-    });
+    try {
+      await PrayerService.setAsrCalculation(calculation);
+      _loadSettingsFromService();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _updating = false;
+          _now = DateTime.now();
+        });
+      }
+    }
   }
 
   Future<void> _togglePrayer(String prayerName, bool enabled) async {
@@ -148,9 +187,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
       _prayerToggles[prayerName] = enabled;
       _updating = true;
     });
-    await PrayerService.setPrayerAlertEnabled(prayerName, enabled);
-    if (!mounted) return;
-    setState(() => _updating = false);
+    try {
+      await PrayerService.setPrayerAlertEnabled(prayerName, enabled);
+    } finally {
+      if (mounted) {
+        setState(() => _updating = false);
+      }
+    }
   }
 
   Future<void> _testAdhan() async {
@@ -189,6 +232,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                     children: [
                       _buildHeader(context),
+                      if (_loadError != null) ...[
+                        const SizedBox(height: 12),
+                        _buildLoadErrorCard(context),
+                      ],
                       const SizedBox(height: 18),
                       _buildHeroCard(
                         context,
@@ -211,6 +258,48 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ),
                 ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildLoadErrorCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.rose.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.rose.withValues(alpha: 0.22)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.location_off_rounded, color: AppColors.rose),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Prayer data needs attention',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: AppColors.ink,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _loadError!,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                FilledButton.tonalIcon(
+                  onPressed: _updating ? null : _refreshAll,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
