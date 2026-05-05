@@ -221,7 +221,10 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _toggleAudio() async {
-    final surahNumber = QuranService.getPrimarySurahForPage(_currentPage);
+    final surahNumber = QuranService.getPrimarySurahForPage(
+      _currentPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
     if (surahNumber == null) return;
 
     setState(() => _audioBusy = true);
@@ -326,7 +329,10 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _showUnderstandingSheet() async {
-    final ayahs = QuranService.getAyahsForPage(_currentPage);
+    final ayahs = QuranService.getAyahsForPage(
+      _currentPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
     if (ayahs.isEmpty) return;
 
     _autoHideTimer?.cancel();
@@ -379,9 +385,16 @@ class _QuranScreenState extends State<QuranScreen> {
     }
 
     final mediaPadding = MediaQuery.paddingOf(context);
-    final pageSurahs = QuranService.getSurahsForPage(_currentPage);
+    final pageSurahs = QuranService.getSurahsForPage(
+      _currentPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
     final primarySurah = pageSurahs.isEmpty ? null : pageSurahs.first;
-    final currentJuz = QuranService.getJuzForPage(_currentPage) ?? 1;
+    final currentJuz = QuranService.getJuzForPage(
+          _currentPage,
+          focusSurahNumber: _focusSurahNumber,
+        ) ??
+        1;
     final isBookmarked = QuranService.isBookmarked(_currentPage);
     final isPlayingCurrentSurah =
         _isAudioPlaying && _playingSurah == primarySurah?.number;
@@ -472,7 +485,10 @@ class _QuranScreenState extends State<QuranScreen> {
                       page: _currentPage,
                       juz: currentJuz,
                       surahLabel: primarySurah?.englishName ??
-                          QuranService.getSurahNamesForPage(_currentPage),
+                          QuranService.getSurahNamesForPage(
+                            _currentPage,
+                            focusSurahNumber: _focusSurahNumber,
+                          ),
                     ),
                   ),
                 ),
@@ -768,7 +784,10 @@ class _QuranScreenState extends State<QuranScreen> {
     final displayedPage = (_scrubbingPageValue ?? _currentPage.toDouble())
         .round()
         .clamp(1, totalPages);
-    final pageSurah = QuranService.getSurahNamesForPage(displayedPage);
+    final pageSurah = QuranService.getSurahNamesForPage(
+      displayedPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
 
     return _ReaderChromeSurface(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

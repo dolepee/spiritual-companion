@@ -150,18 +150,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(_refreshPrayerDataAfterResume());
-    } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      unawaited(LocationService.stopLocationTracking());
     }
   }
 
   Future<void> _refreshPrayerDataAfterResume() async {
     try {
       await PrayerService.refreshPrayerData(forceLocation: false);
-      await LocationService.startLocationTracking(
-        onSignificantLocationChange: PrayerService.refreshForLocationChange,
-      );
       if (!mounted) return;
       setState(() {});
     } catch (_) {}
