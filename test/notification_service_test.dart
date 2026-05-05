@@ -26,6 +26,27 @@ void main() {
 
       expect(reminderTime, DateTime(2026, 5, 5, 15, 50));
     });
+
+    test('parses Quran page and Friday Al-Kahf reminder payloads', () {
+      expect(
+        NotificationService.pageNumberFromQuranReminderPayload(
+          'quran-reminder:293',
+        ),
+        293,
+      );
+      expect(
+        NotificationService.surahNumberFromQuranSurahPayload(
+          NotificationService.fridayAlKahfPayload,
+        ),
+        18,
+      );
+      expect(
+        NotificationService.isQuranReminderPayload(
+          NotificationService.fridayAlKahfPayload,
+        ),
+        isTrue,
+      );
+    });
   });
 
   group('NotificationService diagnostics', () {

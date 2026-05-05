@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 import 'app_theme.dart';
+import 'models/quran.dart';
 import 'screens/home_screen.dart';
 import 'screens/prayer_screen.dart';
 import 'screens/quran_screen.dart';
@@ -89,6 +90,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _lastNonReaderIndex = 0;
   int _quranReaderSession = 0;
   int? _initialQuranPage;
+  Surah? _initialQuranSurah;
   String? _postPrayerQuranPrayerName;
   StreamSubscription<String>? _notificationPayloadSubscription;
 
@@ -170,6 +172,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       case 2:
         return QuranScreen(
           key: ValueKey<String>('quran-reader-$_quranReaderSession'),
+          initialSurah: _initialQuranSurah,
           initialPage: _initialQuranPage,
           postPrayerPrayerName: _postPrayerQuranPrayerName,
           onExitReader: _exitReader,
@@ -190,6 +193,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       if (index == 2) {
         _lastNonReaderIndex = _currentIndex == 2 ? 0 : _currentIndex;
         _initialQuranPage = null;
+        _initialQuranSurah = null;
         _postPrayerQuranPrayerName = null;
         _quranReaderSession += 1;
       } else {
@@ -204,14 +208,22 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
     final prayerName =
         NotificationService.prayerNameFromPostPrayerPayload(payload);
-    final continuationPage = QuranService.getNextUnreadPage();
+    final surahNumber =
+        NotificationService.surahNumberFromQuranSurahPayload(payload);
+    final targetSurah =
+        surahNumber == null ? null : QuranService.getSurahByNumber(surahNumber);
+    final targetPage = targetSurah == null
+        ? NotificationService.pageNumberFromQuranReminderPayload(payload) ??
+            QuranService.getNextUnreadPage()
+        : QuranService.getFirstPageForSurah(targetSurah.number);
 
     setState(() {
       if (_currentIndex != 2) {
         _lastNonReaderIndex = _currentIndex;
       }
-      _initialQuranPage = continuationPage;
-      _postPrayerQuranPrayerName = prayerName;
+      _initialQuranPage = targetPage;
+      _initialQuranSurah = targetSurah;
+      _postPrayerQuranPrayerName = targetSurah == null ? prayerName : null;
       _quranReaderSession += 1;
       _currentIndex = 2;
     });
@@ -222,6 +234,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     setState(() {
       _currentIndex = _lastNonReaderIndex == 2 ? 0 : _lastNonReaderIndex;
       _initialQuranPage = null;
+      _initialQuranSurah = null;
       _postPrayerQuranPrayerName = null;
     });
     QuranService.setReaderChromeVisible(true);

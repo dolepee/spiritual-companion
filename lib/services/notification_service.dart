@@ -43,6 +43,8 @@ class NotificationService {
 
   static const String postPrayerQuranPayloadPrefix = 'quran-after-prayer:';
   static const String quranReminderPayloadPrefix = 'quran-reminder:';
+  static const String quranSurahPayloadPrefix = 'quran-surah:';
+  static const String fridayAlKahfPayload = '${quranSurahPayloadPrefix}18';
   static const String _quranReminderChannelId = 'quran_reminders_after_prayer';
 
   static const Map<String, int> _prayerNotificationIds = {
@@ -186,13 +188,32 @@ class NotificationService {
 
   static bool isQuranReminderPayload(String? payload) {
     return isPostPrayerQuranPayload(payload) ||
-        (payload?.startsWith(quranReminderPayloadPrefix) ?? false);
+        (payload?.startsWith(quranReminderPayloadPrefix) ?? false) ||
+        (payload?.startsWith(quranSurahPayloadPrefix) ?? false);
   }
 
   static String? prayerNameFromPostPrayerPayload(String payload) {
     if (!isPostPrayerQuranPayload(payload)) return null;
     final prayerName = payload.substring(postPrayerQuranPayloadPrefix.length);
     return prayerName.isEmpty ? null : prayerName;
+  }
+
+  static int? pageNumberFromQuranReminderPayload(String payload) {
+    if (!payload.startsWith(quranReminderPayloadPrefix)) return null;
+    final pageNumber = int.tryParse(
+      payload.substring(quranReminderPayloadPrefix.length),
+    );
+    if (pageNumber == null || pageNumber < 1) return null;
+    return pageNumber;
+  }
+
+  static int? surahNumberFromQuranSurahPayload(String payload) {
+    if (!payload.startsWith(quranSurahPayloadPrefix)) return null;
+    final surahNumber = int.tryParse(
+      payload.substring(quranSurahPayloadPrefix.length),
+    );
+    if (surahNumber == null || surahNumber < 1) return null;
+    return surahNumber;
   }
 
   static Future<ReminderDiagnostics> getReminderDiagnostics() async {
@@ -471,6 +492,7 @@ class NotificationService {
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      payload: fridayAlKahfPayload,
     );
   }
 
