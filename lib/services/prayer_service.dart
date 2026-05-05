@@ -43,6 +43,15 @@ class AsrCalculationOption {
 }
 
 class PrayerService {
+  static const List<String> prayerNames = <String>[
+    'Fajr',
+    'Dhuhr',
+    'Asr',
+    'Maghrib',
+    'Isha',
+  ];
+  static const int maxPrayerAdjustmentMinutes = 30;
+
   static AudioPlayer? _audioPlayer;
   static PrayerTimesData? _currentPrayerTimes;
   static Timer? _prayerCheckTimer;
@@ -57,11 +66,19 @@ class PrayerService {
     'Maghrib': true,
     'Isha': true,
   };
+  static final Map<String, int> _prayerAdjustments = {
+    for (final prayerName in prayerNames) prayerName: 0,
+  };
 
   static const String _adhanAlertsEnabledKey = 'adhan_alerts_enabled';
   static const String _adhanModeKey = 'adhan_alert_mode';
   static const String _asrCalculationKey = 'asr_calculation';
   static const String _prayerToggleKeyPrefix = 'prayer_toggle_';
+  static const String _prayerAdjustmentKeyPrefix = 'prayer_adjustment_';
+
+  @visibleForTesting
+  static const String prayerAdjustmentPreferencePrefix =
+      _prayerAdjustmentKeyPrefix;
 
   static const List<AdhanAlertOption> adhanAlertOptions = [
     AdhanAlertOption(
@@ -101,6 +118,8 @@ class PrayerService {
   static AsrCalculation get asrCalculation => _asrCalculation;
   static Map<String, bool> get enabledPrayerAlerts =>
       Map<String, bool>.from(_enabledPrayerAlerts);
+  static Map<String, int> get prayerAdjustments =>
+      Map<String, int>.from(_prayerAdjustments);
 
   static Future<void> initialize() async {
     _audioPlayer = AudioPlayer();
@@ -143,6 +162,7 @@ class PrayerService {
         prayerTimes: prayerTimes,
         date: now,
         coordinates: LocationService.coordinates!,
+        prayerAdjustments: _adjustmentsByPrayer(),
       );
 
       await _schedulePrayerNotifications();
@@ -329,6 +349,31 @@ class PrayerService {
     await _schedulePrayerNotifications();
   }
 
+  static Future<void> setPrayerAdjustmentMinutes(
+    String prayerName,
+    int minutes,
+  ) async {
+    if (!_prayerAdjustments.containsKey(prayerName)) return;
+
+    final bounded = minutes
+        .clamp(-maxPrayerAdjustmentMinutes, maxPrayerAdjustmentMinutes)
+        .toInt();
+    _prayerAdjustments[prayerName] = bounded;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('$_prayerAdjustmentKeyPrefix$prayerName', bounded);
+    await calculatePrayerTimes();
+  }
+
+  static Future<void> resetPrayerAdjustments() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final prayerName in prayerNames) {
+      _prayerAdjustments[prayerName] = 0;
+      await prefs.remove('$_prayerAdjustmentKeyPrefix$prayerName');
+    }
+    await calculatePrayerTimes();
+  }
+
   static Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
 
@@ -353,6 +398,8 @@ class PrayerService {
     for (final prayerName in _enabledPrayerAlerts.keys.toList()) {
       _enabledPrayerAlerts[prayerName] =
           prefs.getBool('$_prayerToggleKeyPrefix$prayerName') ?? true;
+      _prayerAdjustments[prayerName] =
+          prefs.getInt('$_prayerAdjustmentKeyPrefix$prayerName') ?? 0;
     }
   }
 
@@ -408,6 +455,16 @@ class PrayerService {
     }
   }
 
+  static Map<Prayer, Duration> _adjustmentsByPrayer() {
+    return <Prayer, Duration>{
+      Prayer.fajr: Duration(minutes: _prayerAdjustments['Fajr'] ?? 0),
+      Prayer.dhuhr: Duration(minutes: _prayerAdjustments['Dhuhr'] ?? 0),
+      Prayer.asr: Duration(minutes: _prayerAdjustments['Asr'] ?? 0),
+      Prayer.maghrib: Duration(minutes: _prayerAdjustments['Maghrib'] ?? 0),
+      Prayer.isha: Duration(minutes: _prayerAdjustments['Isha'] ?? 0),
+    };
+  }
+
   static bool _isSameDate(DateTime left, DateTime right) {
     return left.year == right.year &&
         left.month == right.month &&
@@ -430,6 +487,7 @@ class PrayerService {
     _asrCalculation = AsrCalculation.standard;
     for (final prayerName in _enabledPrayerAlerts.keys.toList()) {
       _enabledPrayerAlerts[prayerName] = true;
+      _prayerAdjustments[prayerName] = 0;
     }
   }
 }

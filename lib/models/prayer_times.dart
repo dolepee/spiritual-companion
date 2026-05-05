@@ -20,11 +20,13 @@ class PrayerTimesData {
   final PrayerTimes prayerTimes;
   final DateTime date;
   final Coordinates coordinates;
+  final Map<Prayer, Duration> prayerAdjustments;
 
   PrayerTimesData({
     required this.prayerTimes,
     required this.date,
     required this.coordinates,
+    this.prayerAdjustments = const <Prayer, Duration>{},
   });
 
   static const List<Prayer> _obligatoryPrayers = <Prayer>[
@@ -49,7 +51,8 @@ class PrayerTimesData {
     final currentPrayer = getCurrentPrayer(now: reference);
 
     return _obligatoryPrayers.map((prayer) {
-      final prayerTime = prayerTimes.timeForPrayer(prayer) ?? reference;
+      final prayerTime =
+          _adjustedTimeForPrayer(prayerTimes, prayer) ?? reference;
       final matchesNextPrayer = nextPrayer != null &&
           nextPrayer.prayer == prayer &&
           _isSameMoment(nextPrayer.time, prayerTime);
@@ -68,7 +71,7 @@ class PrayerTimesData {
     PrayerTimeInfo? current;
 
     for (final prayer in _obligatoryPrayers) {
-      final prayerTime = prayerTimes.timeForPrayer(prayer);
+      final prayerTime = _adjustedTimeForPrayer(prayerTimes, prayer);
       if (prayerTime == null) continue;
       if (!prayerTime.isAfter(reference)) {
         current = PrayerTimeInfo(
@@ -88,10 +91,13 @@ class PrayerTimesData {
       DateComponents.from(date.subtract(const Duration(days: 1))),
       prayerTimes.calculationParameters,
     );
+    final previousIsha =
+        _adjustedTimeForPrayer(previousDayTimes, Prayer.isha) ??
+            previousDayTimes.isha;
 
     return PrayerTimeInfo(
       prayer: Prayer.isha,
-      time: previousDayTimes.isha,
+      time: previousIsha,
       name: _prayerNames[Prayer.isha] ?? 'Isha',
       isNext: false,
       isCurrent: true,
@@ -102,7 +108,7 @@ class PrayerTimesData {
     final reference = now ?? DateTime.now();
 
     for (final prayer in _obligatoryPrayers) {
-      final prayerTime = prayerTimes.timeForPrayer(prayer);
+      final prayerTime = _adjustedTimeForPrayer(prayerTimes, prayer);
       if (prayerTime != null && prayerTime.isAfter(reference)) {
         return PrayerTimeInfo(
           prayer: prayer,
@@ -118,10 +124,12 @@ class PrayerTimesData {
       DateComponents.from(date.add(const Duration(days: 1))),
       prayerTimes.calculationParameters,
     );
+    final tomorrowFajr = _adjustedTimeForPrayer(tomorrowTimes, Prayer.fajr) ??
+        tomorrowTimes.fajr;
 
     return PrayerTimeInfo(
       prayer: Prayer.fajr,
-      time: tomorrowTimes.fajr,
+      time: tomorrowFajr,
       name: _prayerNames[Prayer.fajr] ?? 'Fajr',
       isNext: true,
     );
@@ -132,6 +140,12 @@ class PrayerTimesData {
     final nextPrayer = getNextPrayer(now: reference);
     if (nextPrayer == null) return Duration.zero;
     return nextPrayer.time.difference(reference);
+  }
+
+  DateTime? _adjustedTimeForPrayer(PrayerTimes times, Prayer prayer) {
+    final time = times.timeForPrayer(prayer);
+    if (time == null) return null;
+    return time.add(prayerAdjustments[prayer] ?? Duration.zero);
   }
 
   bool _isSameMoment(DateTime left, DateTime right) {

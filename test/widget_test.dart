@@ -63,6 +63,21 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('settings shows reminder diagnostics and prayer adjustments', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const SpiritualCompanionApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manual time adjustments'), findsOneWidget);
+    expect(find.text('Reminder Reliability'), findsOneWidget);
+    expect(find.text('Next Quran reminder'), findsOneWidget);
+    expect(find.text('Plugin not ready'), findsOneWidget);
+  });
+
   testWidgets(
     'post-prayer Quran notification opens continuation page and saves next page',
     (WidgetTester tester) async {
