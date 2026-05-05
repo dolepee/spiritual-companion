@@ -15,6 +15,7 @@ class QuranPageViewer extends StatelessWidget {
     this.onToggleChrome,
     this.immersive = false,
     this.showTajweed = true,
+    this.focusSurahNumber,
   });
 
   final int pageNumber;
@@ -22,10 +23,14 @@ class QuranPageViewer extends StatelessWidget {
   final VoidCallback? onToggleChrome;
   final bool immersive;
   final bool showTajweed;
+  final int? focusSurahNumber;
 
   @override
   Widget build(BuildContext context) {
-    final ayahs = QuranService.getAyahsForPage(pageNumber);
+    final ayahs = QuranService.getAyahsForPage(
+      pageNumber,
+      focusSurahNumber: focusSurahNumber,
+    );
 
     if (ayahs.isEmpty) {
       return Center(

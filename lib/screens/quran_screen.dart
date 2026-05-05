@@ -35,6 +35,7 @@ class _QuranScreenState extends State<QuranScreen> {
   static const Duration _chromeDuration = Duration(milliseconds: 260);
   static const double _visibleHorizontalInset = 4;
   static const double _immersiveHorizontalInset = 0;
+  static const Object _preserveSurahFocus = Object();
 
   late final PageController _pageController;
 
@@ -48,6 +49,7 @@ class _QuranScreenState extends State<QuranScreen> {
   bool _showPageFlash = false;
   bool _postPrayerPageCompleted = false;
   int? _playingSurah = QuranService.playingSurah;
+  int? _focusSurahNumber;
   Duration _audioPosition = QuranService.currentAudioPosition;
   Duration _audioDuration = QuranService.currentAudioDuration ?? Duration.zero;
   double? _scrubbingPageValue;
@@ -62,6 +64,7 @@ class _QuranScreenState extends State<QuranScreen> {
   void initState() {
     super.initState();
     _currentPage = _resolveInitialPage();
+    _focusSurahNumber = widget.initialSurah?.number;
     _pageController = PageController(
       initialPage: _currentPage - 1,
       viewportFraction: 1,
@@ -165,9 +168,17 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Future<void> _handlePageChanged(int index) async {
     final nextPage = index + 1;
+    final focusedSurah = _focusSurahNumber;
     setState(() {
       _currentPage = nextPage;
       _scrubbingPageValue = null;
+      if (focusedSurah != null &&
+          QuranService.getAyahsForPage(
+            nextPage,
+            focusSurahNumber: focusedSurah,
+          ).every((ayah) => ayah.surahNumber != focusedSurah)) {
+        _focusSurahNumber = null;
+      }
     });
     await QuranService.saveReadingProgress(nextPage);
     if (_isChromeVisible) {
@@ -177,9 +188,17 @@ class _QuranScreenState extends State<QuranScreen> {
     }
   }
 
-  Future<void> _jumpToPage(int pageNumber) async {
+  Future<void> _jumpToPage(
+    int pageNumber, {
+    Object? focusSurahNumber = _preserveSurahFocus,
+  }) async {
     final boundedPage = pageNumber.clamp(1, QuranService.getTotalPages());
-    setState(() => _currentPage = boundedPage);
+    setState(() {
+      _currentPage = boundedPage;
+      if (focusSurahNumber != _preserveSurahFocus) {
+        _focusSurahNumber = focusSurahNumber as int?;
+      }
+    });
     await _pageController.animateToPage(
       boundedPage - 1,
       duration: const Duration(milliseconds: 360),
@@ -205,7 +224,10 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _toggleAudio() async {
-    final surahNumber = QuranService.getPrimarySurahForPage(_currentPage);
+    final surahNumber = QuranService.getPrimarySurahForPage(
+      _currentPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
     if (surahNumber == null) return;
 
     setState(() => _audioBusy = true);
@@ -310,7 +332,10 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _showUnderstandingSheet() async {
-    final ayahs = QuranService.getAyahsForPage(_currentPage);
+    final ayahs = QuranService.getAyahsForPage(
+      _currentPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
     if (ayahs.isEmpty) return;
 
     _autoHideTimer?.cancel();
@@ -363,9 +388,16 @@ class _QuranScreenState extends State<QuranScreen> {
     }
 
     final mediaPadding = MediaQuery.paddingOf(context);
-    final pageSurahs = QuranService.getSurahsForPage(_currentPage);
+    final pageSurahs = QuranService.getSurahsForPage(
+      _currentPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
     final primarySurah = pageSurahs.isEmpty ? null : pageSurahs.first;
-    final currentJuz = QuranService.getJuzForPage(_currentPage) ?? 1;
+    final currentJuz = QuranService.getJuzForPage(
+          _currentPage,
+          focusSurahNumber: _focusSurahNumber,
+        ) ??
+        1;
     final isBookmarked = QuranService.isBookmarked(_currentPage);
     final isPlayingCurrentSurah =
         _isAudioPlaying && _playingSurah == primarySurah?.number;
@@ -413,6 +445,7 @@ class _QuranScreenState extends State<QuranScreen> {
                           QuranService.selectedFontOption.fontFamily,
                       immersive: !_isChromeVisible,
                       showTajweed: _tajweedEnabled,
+                      focusSurahNumber: _focusSurahNumber,
                       onToggleChrome: _toggleChrome,
                     ),
                   );
@@ -455,7 +488,10 @@ class _QuranScreenState extends State<QuranScreen> {
                       page: _currentPage,
                       juz: currentJuz,
                       surahLabel: primarySurah?.englishName ??
-                          QuranService.getSurahNamesForPage(_currentPage),
+                          QuranService.getSurahNamesForPage(
+                            _currentPage,
+                            focusSurahNumber: _focusSurahNumber,
+                          ),
                     ),
                   ),
                 ),
@@ -751,7 +787,10 @@ class _QuranScreenState extends State<QuranScreen> {
     final displayedPage = (_scrubbingPageValue ?? _currentPage.toDouble())
         .round()
         .clamp(1, totalPages);
-    final pageSurah = QuranService.getSurahNamesForPage(displayedPage);
+    final pageSurah = QuranService.getSurahNamesForPage(
+      displayedPage,
+      focusSurahNumber: _focusSurahNumber,
+    );
 
     return _ReaderChromeSurface(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

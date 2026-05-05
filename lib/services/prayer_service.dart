@@ -112,18 +112,20 @@ class PrayerService {
   static Future<void> calculatePrayerTimes({
     bool requestPermission = true,
     bool highAccuracyLocation = true,
+    bool allowLocationLookup = true,
   }) async {
-    if (LocationService.coordinates == null) {
+    if (LocationService.coordinates == null && allowLocationLookup) {
       await LocationService.getCurrentLocation(
         requestPermission: requestPermission,
         highAccuracy: highAccuracyLocation,
       );
-      if (LocationService.coordinates == null) {
-        if (kDebugMode) {
-          print('Cannot calculate prayer times: location not available');
-        }
-        return;
+    }
+
+    if (LocationService.coordinates == null) {
+      if (kDebugMode) {
+        print('Cannot calculate prayer times: location not available');
       }
+      return;
     }
 
     try {
@@ -270,10 +272,20 @@ class PrayerService {
 
   static Future<void> refreshForBackgroundTask() async {
     await _loadSettings();
-    await refreshPrayerData(
+    await LocationService.loadSavedLocation();
+    await NotificationService.refreshLocalTimezone();
+    await calculatePrayerTimes(
       requestPermission: false,
       highAccuracyLocation: false,
+      allowLocationLookup: false,
     );
+    try {
+      await NotificationService.scheduleFridayReminders();
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not schedule Friday reminders: $error');
+      }
+    }
   }
 
   static Future<void> refreshForLocationChange() async {
@@ -405,5 +417,19 @@ class PrayerService {
   static void dispose() {
     _prayerCheckTimer?.cancel();
     _audioPlayer?.dispose();
+  }
+
+  @visibleForTesting
+  static void resetForTesting() {
+    _currentPrayerTimes = null;
+    _prayerCheckTimer?.cancel();
+    _prayerCheckTimer = null;
+    _lastNotifiedPrayer = null;
+    _adhanAlertsEnabled = true;
+    _adhanMode = AdhanAlertMode.fullAdhan;
+    _asrCalculation = AsrCalculation.standard;
+    for (final prayerName in _enabledPrayerAlerts.keys.toList()) {
+      _enabledPrayerAlerts[prayerName] = true;
+    }
   }
 }

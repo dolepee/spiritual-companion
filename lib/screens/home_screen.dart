@@ -61,11 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _worshipSnapshot = snapshot);
   }
 
-  Future<void> _togglePrayerComplete(String prayerName, bool completed) async {
-    await WorshipProgressService.setPrayerCompleted(prayerName, completed);
-    await _refreshWorshipSnapshot();
-  }
-
   @override
   Widget build(BuildContext context) {
     final hijri = HijriCalendar.now();
@@ -323,8 +318,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildWorshipDashboard(BuildContext context) {
     final snapshot = _worshipSnapshot;
     final currentPage = QuranService.currentPage;
-    final prayerProgressPercent =
-        (snapshot.prayerProgress * 100).round().clamp(0, 100);
     final quranProgressPercent =
         (snapshot.quranPageGoalProgress * 100).round().clamp(0, 100);
 
@@ -352,74 +345,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   'A simple target: pray with awareness and read one Quran page after each salah.',
             ),
             const SizedBox(height: 18),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 640;
-                final prayerPanel = _WorshipProgressPanel(
-                  icon: Icons.task_alt_rounded,
-                  tone: const Color(0xFFEAF3ED),
-                  title: 'Salah today',
-                  value:
-                      '${snapshot.completedPrayerCount} / ${WorshipProgressService.prayerNames.length}',
-                  detail: '$prayerProgressPercent% marked',
-                  progress: snapshot.prayerProgress,
-                );
-                final quranPanel = _WorshipProgressPanel(
-                  icon: Icons.auto_stories_rounded,
-                  tone: const Color(0xFFF8EFD9),
-                  title: 'Quran pages',
-                  value: '${snapshot.quranPagesRead} / 5',
-                  detail: snapshot.quranStreak == 0
-                      ? 'Start today • $quranProgressPercent%'
-                      : '${snapshot.quranStreak} day streak • $quranProgressPercent%',
-                  progress: snapshot.quranPageGoalProgress,
-                );
-
-                if (isWide) {
-                  return Row(
-                    children: [
-                      Expanded(child: prayerPanel),
-                      const SizedBox(width: 12),
-                      Expanded(child: quranPanel),
-                    ],
-                  );
-                }
-
-                return Column(
-                  children: [
-                    prayerPanel,
-                    const SizedBox(height: 12),
-                    quranPanel,
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'Prayer checklist',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 9,
-              runSpacing: 9,
-              children: WorshipProgressService.prayerNames.map((prayerName) {
-                final completed = snapshot.isPrayerComplete(prayerName);
-                return FilterChip(
-                  selected: completed,
-                  showCheckmark: false,
-                  avatar: Icon(
-                    completed
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 18,
-                    color: completed ? AppColors.emerald : AppColors.slate,
-                  ),
-                  label: Text(prayerName),
-                  onSelected: (selected) =>
-                      _togglePrayerComplete(prayerName, selected),
-                );
-              }).toList(growable: false),
+            _WorshipProgressPanel(
+              icon: Icons.auto_stories_rounded,
+              tone: const Color(0xFFF8EFD9),
+              title: 'Quran pages',
+              value: '${snapshot.quranPagesRead} / 5',
+              detail: snapshot.quranStreak == 0
+                  ? 'Start today • $quranProgressPercent%'
+                  : '${snapshot.quranStreak} day streak • $quranProgressPercent%',
+              progress: snapshot.quranPageGoalProgress,
             ),
             const SizedBox(height: 16),
             _ToolRow(

@@ -45,12 +45,6 @@ void main() async {
   } catch (_) {}
 
   try {
-    await LocationService.startLocationTracking(
-      onSignificantLocationChange: PrayerService.refreshForLocationChange,
-    );
-  } catch (_) {}
-
-  try {
     await QuranService.initialize();
   } catch (_) {}
 
@@ -141,6 +135,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       if (pendingPayload != null) {
         _handleNotificationPayload(pendingPayload);
       }
+      unawaited(_refreshPrayerDataAfterResume());
     });
   }
 
@@ -161,9 +156,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Future<void> _refreshPrayerDataAfterResume() async {
     try {
       await PrayerService.refreshPrayerData(forceLocation: false);
-      await LocationService.startLocationTracking(
-        onSignificantLocationChange: PrayerService.refreshForLocationChange,
-      );
       if (!mounted) return;
       setState(() {});
     } catch (_) {}

@@ -429,7 +429,10 @@ class QuranService {
     return results;
   }
 
-  static List<Ayah> getAyahsForPage(int pageNumber) {
+  static List<Ayah> getAyahsForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
     if (_quranData == null) return [];
 
     final allAyahs = <Ayah>[];
@@ -439,6 +442,13 @@ class QuranService {
           allAyahs.add(ayah);
         }
       }
+    }
+
+    if (focusSurahNumber != null) {
+      final focusedAyahs = allAyahs
+          .where((ayah) => ayah.surahNumber == focusSurahNumber)
+          .toList(growable: false);
+      if (focusedAyahs.isNotEmpty) return focusedAyahs;
     }
 
     return allAyahs;
@@ -487,27 +497,46 @@ class QuranService {
     }
   }
 
-  static List<Surah> getSurahsForPage(int pageNumber) {
+  static List<Surah> getSurahsForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
     if (_quranData == null) return const [];
-    final surahNumbers = getAyahsForPage(pageNumber)
-        .map((ayah) => ayah.surahNumber)
-        .toSet()
-        .toList()
-      ..sort();
+    final surahNumbers = <int>[];
+    for (final ayah in getAyahsForPage(
+      pageNumber,
+      focusSurahNumber: focusSurahNumber,
+    )) {
+      if (!surahNumbers.contains(ayah.surahNumber)) {
+        surahNumbers.add(ayah.surahNumber);
+      }
+    }
     return surahNumbers
         .map(getSurahByNumber)
         .whereType<Surah>()
         .toList(growable: false);
   }
 
-  static int? getJuzForPage(int pageNumber) {
-    final ayahs = getAyahsForPage(pageNumber);
+  static int? getJuzForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
+    final ayahs = getAyahsForPage(
+      pageNumber,
+      focusSurahNumber: focusSurahNumber,
+    );
     if (ayahs.isEmpty) return null;
     return ayahs.first.juz;
   }
 
-  static String getSurahNamesForPage(int pageNumber) {
-    final surahs = getSurahsForPage(pageNumber);
+  static String getSurahNamesForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
+    final surahs = getSurahsForPage(
+      pageNumber,
+      focusSurahNumber: focusSurahNumber,
+    );
     if (surahs.isEmpty) return 'No surah';
     if (surahs.length == 1) return surahs.first.englishName;
     return surahs.map((surah) => surah.englishName).join(' • ');
@@ -567,8 +596,14 @@ class QuranService {
     return nextPage;
   }
 
-  static int? getPrimarySurahForPage(int pageNumber) {
-    final ayahs = getAyahsForPage(pageNumber);
+  static int? getPrimarySurahForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
+    final ayahs = getAyahsForPage(
+      pageNumber,
+      focusSurahNumber: focusSurahNumber,
+    );
     if (ayahs.isEmpty) return null;
     return ayahs.first.surahNumber;
   }
