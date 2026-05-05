@@ -27,4 +27,16 @@ void main() {
       expect(reminderTime, DateTime(2026, 5, 5, 15, 50));
     });
   });
+
+  group('NotificationService diagnostics', () {
+    test('reports plugin as unavailable before notification initialization',
+        () async {
+      final diagnostics = await NotificationService.getReminderDiagnostics();
+
+      expect(diagnostics.pluginReady, isFalse);
+      expect(diagnostics.notificationsEnabled, isNull);
+      expect(diagnostics.exactAlarmsAllowed, isNull);
+      expect(diagnostics.pendingCount, 0);
+    });
+  });
 }

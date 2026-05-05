@@ -12,6 +12,28 @@ enum PrayerNotificationStyle {
   silent,
 }
 
+class ReminderDiagnostics {
+  const ReminderDiagnostics({
+    required this.pluginReady,
+    required this.notificationsEnabled,
+    required this.exactAlarmsAllowed,
+    required this.localTimezoneName,
+    required this.pendingCount,
+    required this.pendingPrayerAlertCount,
+    required this.pendingQuranReminderCount,
+    required this.pendingFridayReminderCount,
+  });
+
+  final bool pluginReady;
+  final bool? notificationsEnabled;
+  final bool? exactAlarmsAllowed;
+  final String? localTimezoneName;
+  final int pendingCount;
+  final int pendingPrayerAlertCount;
+  final int pendingQuranReminderCount;
+  final int pendingFridayReminderCount;
+}
+
 class NotificationService {
   static FlutterLocalNotificationsPlugin? _plugin;
   static final StreamController<String> _notificationPayloadController =
@@ -38,6 +60,7 @@ class NotificationService {
     'Maghrib': 2104,
     'Isha': 2105,
   };
+  static const int _fridayReminderNotificationId = 2001;
 
   static const AndroidNotificationChannel _prayerDefaultChannel =
       AndroidNotificationChannel(
@@ -170,6 +193,75 @@ class NotificationService {
     if (!isPostPrayerQuranPayload(payload)) return null;
     final prayerName = payload.substring(postPrayerQuranPayloadPrefix.length);
     return prayerName.isEmpty ? null : prayerName;
+  }
+
+  static Future<ReminderDiagnostics> getReminderDiagnostics() async {
+    final plugin = _plugin;
+    if (plugin == null) {
+      return ReminderDiagnostics(
+        pluginReady: false,
+        notificationsEnabled: null,
+        exactAlarmsAllowed: null,
+        localTimezoneName: _localTimezoneName,
+        pendingCount: 0,
+        pendingPrayerAlertCount: 0,
+        pendingQuranReminderCount: 0,
+        pendingFridayReminderCount: 0,
+      );
+    }
+
+    var pendingRequests = <PendingNotificationRequest>[];
+    bool? notificationsEnabled;
+    bool? exactAlarmsAllowed;
+
+    try {
+      pendingRequests = await plugin.pendingNotificationRequests();
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not read pending notifications: $error');
+      }
+    }
+
+    final androidPlugin = plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin != null) {
+      try {
+        notificationsEnabled = await androidPlugin.areNotificationsEnabled();
+      } catch (error) {
+        if (kDebugMode) {
+          print('Could not read notification permission state: $error');
+        }
+      }
+
+      try {
+        exactAlarmsAllowed =
+            await androidPlugin.canScheduleExactNotifications();
+      } catch (error) {
+        if (kDebugMode) {
+          print('Could not read exact alarm permission state: $error');
+        }
+      }
+    }
+
+    return ReminderDiagnostics(
+      pluginReady: true,
+      notificationsEnabled: notificationsEnabled,
+      exactAlarmsAllowed: exactAlarmsAllowed,
+      localTimezoneName: _localTimezoneName,
+      pendingCount: pendingRequests.length,
+      pendingPrayerAlertCount: pendingRequests
+          .where((request) => _prayerNotificationIds.containsValue(request.id))
+          .length,
+      pendingQuranReminderCount: pendingRequests
+          .where(
+            (request) =>
+                _postPrayerQuranNotificationIds.containsValue(request.id),
+          )
+          .length,
+      pendingFridayReminderCount: pendingRequests
+          .where((request) => request.id == _fridayReminderNotificationId)
+          .length,
+    );
   }
 
   @visibleForTesting
@@ -326,7 +418,6 @@ class NotificationService {
     }
   }
 
-  @visibleForTesting
   static DateTime nextPostPrayerQuranReminderTime(
     DateTime prayerTime, {
     Duration delay = const Duration(minutes: 5),
@@ -362,7 +453,7 @@ class NotificationService {
     final fridayMorning = DateTime(friday.year, friday.month, friday.day, 8);
 
     await plugin.zonedSchedule(
-      2001,
+      _fridayReminderNotificationId,
       'Friday Reminders',
       'Remember Ghusl, Surah Al-Kahf, and Salawat on the Prophet',
       tz.TZDateTime.from(fridayMorning, tz.local),
