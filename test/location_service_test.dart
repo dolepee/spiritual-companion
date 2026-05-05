@@ -1,8 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spiritual_companion/services/location_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  tearDown(() async {
+    await LocationService.resetForTesting();
+  });
+
   group('LocationService significant movement detection', () {
     final now = DateTime(2026, 4, 30, 12);
 
@@ -97,6 +104,38 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('LocationService saved coordinates', () {
+    test('loads saved coordinates for background refresh', () async {
+      final updatedAt = DateTime.utc(2026, 5, 5, 12, 30);
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        LocationService.savedLatitudePreferenceKey: 6.5244,
+        LocationService.savedLongitudePreferenceKey: 3.3792,
+        LocationService.savedLocationUpdatedAtPreferenceKey:
+            updatedAt.toIso8601String(),
+      });
+
+      await LocationService.resetForTesting();
+      expect(LocationService.coordinates, isNull);
+
+      final loaded = await LocationService.loadSavedLocation();
+
+      expect(loaded, isTrue);
+      expect(LocationService.coordinates?.latitude, closeTo(6.5244, 0.0001));
+      expect(LocationService.coordinates?.longitude, closeTo(3.3792, 0.0001));
+      expect(LocationService.lastPositionUpdate, updatedAt);
+    });
+
+    test('returns false when no saved coordinates exist', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+
+      await LocationService.resetForTesting();
+      final loaded = await LocationService.loadSavedLocation();
+
+      expect(loaded, isFalse);
+      expect(LocationService.coordinates, isNull);
     });
   });
 }

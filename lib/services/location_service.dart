@@ -3,12 +3,24 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:adhan/adhan.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LocationService {
   static const double significantDistanceMeters = 1000;
   static const Duration significantUpdateCooldown = Duration(minutes: 15);
   static const Duration locationRefreshMaxAge = Duration(minutes: 30);
   static const Duration _locationTimeout = Duration(seconds: 20);
+  static const String _savedLatitudeKey = 'last_location_latitude';
+  static const String _savedLongitudeKey = 'last_location_longitude';
+  static const String _savedLocationUpdatedAtKey = 'last_location_updated_at';
+
+  @visibleForTesting
+  static const String savedLatitudePreferenceKey = _savedLatitudeKey;
+  @visibleForTesting
+  static const String savedLongitudePreferenceKey = _savedLongitudeKey;
+  @visibleForTesting
+  static const String savedLocationUpdatedAtPreferenceKey =
+      _savedLocationUpdatedAtKey;
 
   static Position? _currentPosition;
   static Coordinates? _coordinates;
@@ -22,7 +34,22 @@ class LocationService {
   static bool get isTracking => _positionSubscription != null;
 
   static Future<void> initialize() async {
+    await loadSavedLocation();
     await getCurrentLocation();
+  }
+
+  static Future<bool> loadSavedLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    final latitude = prefs.getDouble(_savedLatitudeKey);
+    final longitude = prefs.getDouble(_savedLongitudeKey);
+    final updatedAtText = prefs.getString(_savedLocationUpdatedAtKey);
+
+    if (latitude == null || longitude == null) return false;
+
+    _coordinates = Coordinates(latitude, longitude);
+    _lastPositionUpdate =
+        updatedAtText == null ? null : DateTime.tryParse(updatedAtText);
+    return true;
   }
 
   static Future<void> getCurrentLocation({
@@ -45,6 +72,7 @@ class LocationService {
         timeLimit: _locationTimeout,
       );
       _setPosition(_currentPosition!);
+      await _persistPosition(_currentPosition!, _lastPositionUpdate!);
 
       if (kDebugMode) {
         print(
@@ -78,6 +106,7 @@ class LocationService {
           lastSignificantUpdate: _lastSignificantUpdate,
           now: now,
         );
+        unawaited(_persistPosition(position, _lastPositionUpdate!));
 
         if (shouldRefresh) {
           _lastSignificantUpdate = now;
@@ -197,10 +226,38 @@ class LocationService {
     );
   }
 
+  static Future<void> _persistPosition(
+    Position position,
+    DateTime updatedAt,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_savedLatitudeKey, position.latitude);
+      await prefs.setDouble(_savedLongitudeKey, position.longitude);
+      await prefs.setString(
+        _savedLocationUpdatedAtKey,
+        updatedAt.toIso8601String(),
+      );
+    } catch (error) {
+      if (kDebugMode) {
+        print('Could not save location for background refresh: $error');
+      }
+    }
+  }
+
   static double getQiblaDirection() {
     if (_coordinates == null) return 0.0;
 
     final qibla = Qibla(_coordinates!);
     return qibla.direction;
+  }
+
+  @visibleForTesting
+  static Future<void> resetForTesting() async {
+    await stopLocationTracking();
+    _currentPosition = null;
+    _coordinates = null;
+    _lastSignificantUpdate = null;
+    _lastPositionUpdate = null;
   }
 }
