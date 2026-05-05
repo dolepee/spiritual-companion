@@ -56,83 +56,35 @@ class PrayerTimesData {
       final matchesNextPrayer = nextPrayer != null &&
           nextPrayer.prayer == prayer &&
           _isSameMoment(nextPrayer.time, prayerTime);
+      final matchesCurrentPrayer = currentPrayer != null &&
+          currentPrayer.prayer == prayer &&
+          _isSameMoment(currentPrayer.time, prayerTime);
       return PrayerTimeInfo(
         prayer: prayer,
         time: prayerTime,
         name: _prayerNames[prayer] ?? 'Prayer',
         isNext: matchesNextPrayer,
-        isCurrent: currentPrayer?.prayer == prayer,
+        isCurrent: matchesCurrentPrayer,
       );
     }).toList(growable: false);
   }
 
   PrayerTimeInfo? getCurrentPrayer({DateTime? now}) {
     final reference = now ?? DateTime.now();
-    PrayerTimeInfo? current;
-
-    for (final prayer in _obligatoryPrayers) {
-      final prayerTime = _adjustedTimeForPrayer(prayerTimes, prayer);
-      if (prayerTime == null) continue;
-      if (!prayerTime.isAfter(reference)) {
-        current = PrayerTimeInfo(
-          prayer: prayer,
-          time: prayerTime,
-          name: _prayerNames[prayer] ?? 'Prayer',
-          isNext: false,
-          isCurrent: true,
-        );
-      }
-    }
-
-    if (current != null) return current;
-
-    final previousDayTimes = PrayerTimes(
-      coordinates,
-      DateComponents.from(date.subtract(const Duration(days: 1))),
-      prayerTimes.calculationParameters,
-    );
-    final previousIsha =
-        _adjustedTimeForPrayer(previousDayTimes, Prayer.isha) ??
-            previousDayTimes.isha;
-
-    return PrayerTimeInfo(
-      prayer: Prayer.isha,
-      time: previousIsha,
-      name: _prayerNames[Prayer.isha] ?? 'Isha',
-      isNext: false,
-      isCurrent: true,
-    );
+    final candidates = _adjustedCandidatesAround(reference)
+        .where((candidate) => !candidate.time.isAfter(reference))
+        .toList(growable: false);
+    if (candidates.isEmpty) return null;
+    return candidates.last.toPrayerTimeInfo(isCurrent: true);
   }
 
   PrayerTimeInfo? getNextPrayer({DateTime? now}) {
     final reference = now ?? DateTime.now();
-
-    for (final prayer in _obligatoryPrayers) {
-      final prayerTime = _adjustedTimeForPrayer(prayerTimes, prayer);
-      if (prayerTime != null && prayerTime.isAfter(reference)) {
-        return PrayerTimeInfo(
-          prayer: prayer,
-          time: prayerTime,
-          name: _prayerNames[prayer] ?? 'Prayer',
-          isNext: true,
-        );
-      }
-    }
-
-    final tomorrowTimes = PrayerTimes(
-      coordinates,
-      DateComponents.from(date.add(const Duration(days: 1))),
-      prayerTimes.calculationParameters,
-    );
-    final tomorrowFajr = _adjustedTimeForPrayer(tomorrowTimes, Prayer.fajr) ??
-        tomorrowTimes.fajr;
-
-    return PrayerTimeInfo(
-      prayer: Prayer.fajr,
-      time: tomorrowFajr,
-      name: _prayerNames[Prayer.fajr] ?? 'Fajr',
-      isNext: true,
-    );
+    final candidates = _adjustedCandidatesAround(reference)
+        .where((candidate) => candidate.time.isAfter(reference))
+        .toList(growable: false);
+    if (candidates.isEmpty) return null;
+    return candidates.first.toPrayerTimeInfo(isNext: true);
   }
 
   Duration timeUntilNextPrayer({DateTime? now}) {
@@ -148,11 +100,68 @@ class PrayerTimesData {
     return time.add(prayerAdjustments[prayer] ?? Duration.zero);
   }
 
+  List<_AdjustedPrayerCandidate> _adjustedCandidatesAround(
+    DateTime reference,
+  ) {
+    final referenceDay =
+        DateTime(reference.year, reference.month, reference.day);
+    final candidates = <_AdjustedPrayerCandidate>[];
+
+    for (final dayOffset in const <int>[-1, 0, 1]) {
+      final day = referenceDay.add(Duration(days: dayOffset));
+      final times = PrayerTimes(
+        coordinates,
+        DateComponents.from(day),
+        prayerTimes.calculationParameters,
+      );
+
+      for (final prayer in _obligatoryPrayers) {
+        final adjustedTime = _adjustedTimeForPrayer(times, prayer);
+        if (adjustedTime == null) continue;
+        candidates.add(
+          _AdjustedPrayerCandidate(
+            prayer: prayer,
+            time: adjustedTime,
+            name: _prayerNames[prayer] ?? 'Prayer',
+          ),
+        );
+      }
+    }
+
+    candidates.sort((left, right) => left.time.compareTo(right.time));
+    return candidates;
+  }
+
   bool _isSameMoment(DateTime left, DateTime right) {
     return left.year == right.year &&
         left.month == right.month &&
         left.day == right.day &&
         left.hour == right.hour &&
         left.minute == right.minute;
+  }
+}
+
+class _AdjustedPrayerCandidate {
+  const _AdjustedPrayerCandidate({
+    required this.prayer,
+    required this.time,
+    required this.name,
+  });
+
+  final Prayer prayer;
+  final DateTime time;
+  final String name;
+
+  PrayerTimeInfo toPrayerTimeInfo({
+    bool isNext = false,
+    bool isCurrent = false,
+  }) {
+    return PrayerTimeInfo(
+      prayer: prayer,
+      time: time,
+      name: name,
+      isNext: isNext,
+      isCurrent: isCurrent,
+    );
   }
 }
