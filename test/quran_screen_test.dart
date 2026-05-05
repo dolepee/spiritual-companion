@@ -101,6 +101,33 @@ void main() {
     expect(find.text('Color-coded tajweed'), findsOneWidget);
   });
 
+  testWidgets('focused Al-Kahf stays focused after page navigation', (
+    WidgetTester tester,
+  ) async {
+    final kahf = QuranService.getSurahByNumber(18);
+    expect(kahf, isNotNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: QuranScreen(initialSurah: kahf),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al-Kahf'), findsWidgets);
+    expect(find.text('Al-Israa'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al-Kahf'), findsWidgets);
+    expect(find.text('Al-Israa'), findsNothing);
+  });
+
   testWidgets('Quran understanding sheet highlights a selected ayah', (
     WidgetTester tester,
   ) async {

@@ -35,6 +35,7 @@ class _QuranScreenState extends State<QuranScreen> {
   static const Duration _chromeDuration = Duration(milliseconds: 260);
   static const double _visibleHorizontalInset = 4;
   static const double _immersiveHorizontalInset = 0;
+  static const Object _preserveSurahFocus = Object();
 
   late final PageController _pageController;
 
@@ -189,12 +190,14 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Future<void> _jumpToPage(
     int pageNumber, {
-    int? focusSurahNumber,
+    Object? focusSurahNumber = _preserveSurahFocus,
   }) async {
     final boundedPage = pageNumber.clamp(1, QuranService.getTotalPages());
     setState(() {
       _currentPage = boundedPage;
-      _focusSurahNumber = focusSurahNumber;
+      if (focusSurahNumber != _preserveSurahFocus) {
+        _focusSurahNumber = focusSurahNumber as int?;
+      }
     });
     await _pageController.animateToPage(
       boundedPage - 1,
