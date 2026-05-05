@@ -34,6 +34,30 @@ void main() {
     expect(meaningResults.first.matchLabel, 'English meaning');
   });
 
+  test('focused Al-Kahf page exposes the opening ayahs first', () {
+    final firstPage = QuranService.getFirstPageForSurah(18);
+    expect(firstPage, 293);
+
+    final focusedFirstPage = QuranService.getAyahsForPage(
+      firstPage,
+      focusSurahNumber: 18,
+    );
+    expect(focusedFirstPage.map((ayah) => ayah.surahNumber).toSet(), {18});
+    expect(
+      focusedFirstPage.map((ayah) => ayah.numberInSurah),
+      [1, 2, 3, 4],
+    );
+
+    final openingFive = <int>[
+      ...focusedFirstPage.map((ayah) => ayah.numberInSurah),
+      ...QuranService.getAyahsForPage(
+        firstPage + 1,
+        focusSurahNumber: 18,
+      ).map((ayah) => ayah.numberInSurah),
+    ].take(5).toList();
+    expect(openingFive, [1, 2, 3, 4, 5]);
+  });
+
   test('search normalizes Arabic diacritics and common letters', () {
     final results = QuranService.searchAyahs('الحمد');
     expect(results, isNotEmpty);

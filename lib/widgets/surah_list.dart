@@ -20,7 +20,7 @@ class QuranLibrarySheet extends StatefulWidget {
   });
 
   final int currentPage;
-  final ValueChanged<int> onSelectPage;
+  final void Function(int pageNumber, {int? focusSurahNumber}) onSelectPage;
   final String selectedFontId;
   final String selectedReciterId;
   final ValueChanged<String?> onChangeFont;
@@ -64,6 +64,14 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
 
   void _selectPage(int pageNumber) {
     widget.onSelectPage(pageNumber);
+    Navigator.of(context).pop();
+  }
+
+  void _selectSurahStart(Surah surah) {
+    widget.onSelectPage(
+      QuranService.getFirstPageForSurah(surah.number),
+      focusSurahNumber: surah.number,
+    );
     Navigator.of(context).pop();
   }
 
@@ -451,8 +459,11 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
               ),
               const SizedBox(height: 10),
               FilledButton.tonalIcon(
-                onPressed: () =>
-                    _selectPage(QuranService.getFirstPageForSurah(18)),
+                onPressed: () {
+                  final kahf = QuranService.getSurahByNumber(18);
+                  if (kahf == null) return;
+                  _selectSurahStart(kahf);
+                },
                 icon: const Icon(Icons.calendar_today_rounded),
                 label: const Text('Friday Al-Kahf'),
               ),
@@ -491,7 +502,7 @@ class _QuranLibrarySheetState extends State<QuranLibrarySheet> {
           color: AppColors.cream,
           borderRadius: BorderRadius.circular(22),
           child: InkWell(
-            onTap: () => _selectPage(page),
+            onTap: () => _selectSurahStart(surah),
             borderRadius: BorderRadius.circular(22),
             child: Padding(
               padding: const EdgeInsets.all(16),

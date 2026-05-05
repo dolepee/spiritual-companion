@@ -429,7 +429,10 @@ class QuranService {
     return results;
   }
 
-  static List<Ayah> getAyahsForPage(int pageNumber) {
+  static List<Ayah> getAyahsForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
     if (_quranData == null) return [];
 
     final allAyahs = <Ayah>[];
@@ -439,6 +442,13 @@ class QuranService {
           allAyahs.add(ayah);
         }
       }
+    }
+
+    if (focusSurahNumber != null) {
+      final focusedAyahs = allAyahs
+          .where((ayah) => ayah.surahNumber == focusSurahNumber)
+          .toList(growable: false);
+      if (focusedAyahs.isNotEmpty) return focusedAyahs;
     }
 
     return allAyahs;

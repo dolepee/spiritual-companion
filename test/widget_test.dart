@@ -35,7 +35,9 @@ void main() {
     expect(find.text('Assalamu Alaikum'), findsNothing);
     expect(find.text('Peace for your evening'), findsNothing);
     expect(find.text('Daily Worship'), findsOneWidget);
-    expect(find.text('Salah today'), findsOneWidget);
+    expect(find.text('Quran pages'), findsOneWidget);
+    expect(find.text('Prayer checklist'), findsNothing);
+    expect(find.text('Salah today'), findsNothing);
   });
 
   testWidgets('Quran tab hides main navigation and exits back to the last tab',

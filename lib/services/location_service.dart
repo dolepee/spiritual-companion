@@ -188,16 +188,6 @@ class LocationService {
         accuracy: LocationAccuracy.high,
         distanceFilter: significantDistanceMeters.toInt(),
         intervalDuration: significantUpdateCooldown,
-        foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationTitle: 'Spiritual Companion location active',
-          notificationText: 'Prayer times update when your location changes.',
-          notificationChannelName: 'Prayer Location Updates',
-          notificationIcon: AndroidResource(
-            name: 'ic_launcher',
-            defType: 'mipmap',
-          ),
-          setOngoing: true,
-        ),
       );
     }
 

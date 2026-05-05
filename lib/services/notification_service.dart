@@ -21,6 +21,7 @@ class NotificationService {
 
   static const String postPrayerQuranPayloadPrefix = 'quran-after-prayer:';
   static const String quranReminderPayloadPrefix = 'quran-reminder:';
+  static const String _quranReminderChannelId = 'quran_reminders_after_prayer';
 
   static const Map<String, int> _prayerNotificationIds = {
     'Fajr': 1101,
@@ -77,10 +78,10 @@ class NotificationService {
 
   static const AndroidNotificationChannel _quranChannel =
       AndroidNotificationChannel(
-    'quran_reminders',
+    _quranReminderChannelId,
     'Quran Reminders',
     description: 'Reminders for Quran reading',
-    importance: Importance.defaultImportance,
+    importance: Importance.high,
   );
 
   static Future<void> initialize(
@@ -277,42 +278,66 @@ class NotificationService {
     if (plugin == null) return;
 
     await cancelPostPrayerQuranReminders();
-    final now = tz.TZDateTime.now(tz.local);
+    final now = DateTime.now();
 
     for (final prayerInfo in prayerTimes) {
-      final reminderTime = prayerInfo.time.add(delay);
+      final reminderTime = nextPostPrayerQuranReminderTime(
+        prayerInfo.time,
+        delay: delay,
+        now: now,
+      );
       final scheduleTime = tz.TZDateTime.from(reminderTime, tz.local);
-      if (!scheduleTime.isAfter(now)) {
-        continue;
-      }
 
       final notificationId = _postPrayerQuranNotificationIds[prayerInfo.name] ??
           (2100 + prayerInfo.name.hashCode.abs() % 1000);
 
-      await plugin.zonedSchedule(
-        notificationId,
-        'Quran after ${prayerInfo.name}',
-        'Read one page now and continue from your saved place.',
-        scheduleTime,
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'quran_reminders',
-            'Quran Reminders',
-            channelDescription: 'Reminders for Quran reading',
-            importance: Importance.high,
-            priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
+      try {
+        await plugin.zonedSchedule(
+          notificationId,
+          'Quran after ${prayerInfo.name}',
+          'Read one page now and continue from your saved place.',
+          scheduleTime,
+          const NotificationDetails(
+            android: AndroidNotificationDetails(
+              _quranReminderChannelId,
+              'Quran Reminders',
+              channelDescription: 'Reminders for Quran reading',
+              importance: Importance.high,
+              priority: Priority.high,
+              icon: '@mipmap/ic_launcher',
+            ),
+            iOS: DarwinNotificationDetails(
+              presentSound: true,
+            ),
           ),
-          iOS: DarwinNotificationDetails(
-            presentSound: true,
-          ),
-        ),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        payload: 'quran-after-prayer:${prayerInfo.name}',
-      );
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.time,
+          payload: 'quran-after-prayer:${prayerInfo.name}',
+        );
+      } catch (error) {
+        if (kDebugMode) {
+          print(
+            'Could not schedule Quran reminder for ${prayerInfo.name}: $error',
+          );
+        }
+      }
     }
+  }
+
+  @visibleForTesting
+  static DateTime nextPostPrayerQuranReminderTime(
+    DateTime prayerTime, {
+    Duration delay = const Duration(minutes: 5),
+    DateTime? now,
+  }) {
+    final reference = now ?? DateTime.now();
+    var reminderTime = prayerTime.add(delay);
+    while (!reminderTime.isAfter(reference)) {
+      reminderTime = reminderTime.add(const Duration(days: 1));
+    }
+    return reminderTime;
   }
 
   static Future<void> cancelPostPrayerQuranReminders() async {
@@ -371,7 +396,7 @@ class NotificationService {
       'Read one page from page $pageNumber of the Holy Quran.',
       const NotificationDetails(
         android: AndroidNotificationDetails(
-          'quran_reminders',
+          _quranReminderChannelId,
           'Quran Reminders',
           channelDescription: 'Reminders for Quran reading',
           importance: Importance.defaultImportance,

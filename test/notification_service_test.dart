@@ -1,0 +1,30 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spiritual_companion/services/notification_service.dart';
+
+void main() {
+  group('NotificationService Quran reminders', () {
+    test('schedules the next day when the post-prayer time already passed', () {
+      final prayerTime = DateTime(2026, 5, 5, 19, 10);
+      final now = DateTime(2026, 5, 5, 21, 30);
+
+      final reminderTime = NotificationService.nextPostPrayerQuranReminderTime(
+        prayerTime,
+        now: now,
+      );
+
+      expect(reminderTime, DateTime(2026, 5, 6, 19, 15));
+    });
+
+    test('keeps a same-day reminder when it is still ahead', () {
+      final prayerTime = DateTime(2026, 5, 5, 15, 45);
+      final now = DateTime(2026, 5, 5, 15, 20);
+
+      final reminderTime = NotificationService.nextPostPrayerQuranReminderTime(
+        prayerTime,
+        now: now,
+      );
+
+      expect(reminderTime, DateTime(2026, 5, 5, 15, 50));
+    });
+  });
+}

@@ -48,6 +48,7 @@ class _QuranScreenState extends State<QuranScreen> {
   bool _showPageFlash = false;
   bool _postPrayerPageCompleted = false;
   int? _playingSurah = QuranService.playingSurah;
+  int? _focusSurahNumber;
   Duration _audioPosition = QuranService.currentAudioPosition;
   Duration _audioDuration = QuranService.currentAudioDuration ?? Duration.zero;
   double? _scrubbingPageValue;
@@ -62,6 +63,7 @@ class _QuranScreenState extends State<QuranScreen> {
   void initState() {
     super.initState();
     _currentPage = _resolveInitialPage();
+    _focusSurahNumber = widget.initialSurah?.number;
     _pageController = PageController(
       initialPage: _currentPage - 1,
       viewportFraction: 1,
@@ -165,9 +167,17 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Future<void> _handlePageChanged(int index) async {
     final nextPage = index + 1;
+    final focusedSurah = _focusSurahNumber;
     setState(() {
       _currentPage = nextPage;
       _scrubbingPageValue = null;
+      if (focusedSurah != null &&
+          QuranService.getAyahsForPage(
+            nextPage,
+            focusSurahNumber: focusedSurah,
+          ).every((ayah) => ayah.surahNumber != focusedSurah)) {
+        _focusSurahNumber = null;
+      }
     });
     await QuranService.saveReadingProgress(nextPage);
     if (_isChromeVisible) {
@@ -177,9 +187,15 @@ class _QuranScreenState extends State<QuranScreen> {
     }
   }
 
-  Future<void> _jumpToPage(int pageNumber) async {
+  Future<void> _jumpToPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) async {
     final boundedPage = pageNumber.clamp(1, QuranService.getTotalPages());
-    setState(() => _currentPage = boundedPage);
+    setState(() {
+      _currentPage = boundedPage;
+      _focusSurahNumber = focusSurahNumber;
+    });
     await _pageController.animateToPage(
       boundedPage - 1,
       duration: const Duration(milliseconds: 360),
@@ -413,6 +429,7 @@ class _QuranScreenState extends State<QuranScreen> {
                           QuranService.selectedFontOption.fontFamily,
                       immersive: !_isChromeVisible,
                       showTajweed: _tajweedEnabled,
+                      focusSurahNumber: _focusSurahNumber,
                       onToggleChrome: _toggleChrome,
                     ),
                   );
