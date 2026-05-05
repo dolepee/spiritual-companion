@@ -113,4 +113,24 @@ void main() {
           find.textContaining('Next reminder starts page 43'), findsOneWidget);
     },
   );
+
+  testWidgets('Friday Al-Kahf notification opens the surah from ayah 1', (
+    WidgetTester tester,
+  ) async {
+    await QuranService.saveReadingProgress(294);
+
+    await tester.pumpWidget(const SpiritualCompanionApp());
+    await tester.pumpAndSettle();
+
+    NotificationService.debugHandleNotificationPayload(
+      NotificationService.fridayAlKahfPayload,
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+        find.byKey(const ValueKey<String>('main-nav-hidden')), findsOneWidget);
+    expect(find.text('Al-Kahf'), findsWidgets);
+    expect(find.textContaining('Ayahs 1-4'), findsWidgets);
+    expect(find.textContaining('Ayahs 5-15'), findsNothing);
+  });
 }
