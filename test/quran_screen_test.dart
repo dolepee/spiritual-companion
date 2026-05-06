@@ -44,6 +44,27 @@ void main() {
     );
   });
 
+  testWidgets('Al-Kahf continuation page includes the opening ayahs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: QuranPageViewer(pageNumber: 294),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Al-Kahf'), findsOneWidget);
+    expect(find.textContaining('Ayahs 1-15'), findsOneWidget);
+    expect(find.textContaining('Ayahs 5-15'), findsNothing);
+    expect(find.text('1'), findsWidgets);
+    expect(find.text('5'), findsWidgets);
+  });
+
   testWidgets('Quran reader toggles chrome and opens the manage sheet', (
     WidgetTester tester,
   ) async {
