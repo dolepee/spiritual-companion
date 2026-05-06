@@ -122,15 +122,20 @@ class QuranPageViewer extends StatelessWidget {
 
     final cacheKey = pages.join(',');
     return _tajweedFutures.putIfAbsent(cacheKey, () async {
-      final tajweedByVerseKey = <String, List<QuranTajweedSegment>>{};
+      try {
+        final tajweedByVerseKey = <String, List<QuranTajweedSegment>>{};
 
-      for (final page in pages) {
-        tajweedByVerseKey.addAll(
-          await QuranTajweedService.getTajweedForPage(page),
-        );
+        for (final page in pages) {
+          tajweedByVerseKey.addAll(
+            await QuranTajweedService.getTajweedForPage(page),
+          );
+        }
+
+        return tajweedByVerseKey;
+      } catch (_) {
+        _tajweedFutures.remove(cacheKey);
+        rethrow;
       }
-
-      return tajweedByVerseKey;
     });
   }
 }
