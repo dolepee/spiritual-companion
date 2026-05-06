@@ -332,7 +332,7 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Future<void> _showUnderstandingSheet() async {
-    final ayahs = QuranService.getAyahsForPage(
+    final ayahs = QuranService.getDisplayAyahsForPage(
       _currentPage,
       focusSurahNumber: _focusSurahNumber,
     );

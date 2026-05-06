@@ -24,10 +24,13 @@ class QuranPageViewer extends StatelessWidget {
   final bool immersive;
   final bool showTajweed;
   final int? focusSurahNumber;
+  static final Map<String, Future<Map<String, List<QuranTajweedSegment>>>>
+      _tajweedFutures =
+      <String, Future<Map<String, List<QuranTajweedSegment>>>>{};
 
   @override
   Widget build(BuildContext context) {
-    final ayahs = QuranService.getAyahsForPage(
+    final ayahs = QuranService.getDisplayAyahsForPage(
       pageNumber,
       focusSurahNumber: focusSurahNumber,
     );
@@ -57,7 +60,7 @@ class QuranPageViewer extends StatelessWidget {
     }
 
     return FutureBuilder<Map<String, List<QuranTajweedSegment>>>(
-      future: QuranTajweedService.getTajweedForPage(pageNumber),
+      future: _getTajweedForAyahs(ayahs),
       builder: (context, snapshot) {
         final tajweedByVerseKey =
             snapshot.data ?? const <String, List<QuranTajweedSegment>>{};
@@ -71,6 +74,33 @@ class QuranPageViewer extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<Map<String, List<QuranTajweedSegment>>> _getTajweedForAyahs(
+    List<Ayah> ayahs,
+  ) {
+    final pages = ayahs.map((ayah) => ayah.page).toSet().toList()..sort();
+    if (pages.length == 1) {
+      return QuranTajweedService.getTajweedForPage(pages.first);
+    }
+
+    final cacheKey = pages.join(',');
+    return _tajweedFutures.putIfAbsent(cacheKey, () async {
+      try {
+        final tajweedByVerseKey = <String, List<QuranTajweedSegment>>{};
+
+        for (final page in pages) {
+          tajweedByVerseKey.addAll(
+            await QuranTajweedService.getTajweedForPage(page),
+          );
+        }
+
+        return tajweedByVerseKey;
+      } catch (_) {
+        _tajweedFutures.remove(cacheKey);
+        rethrow;
+      }
+    });
   }
 }
 

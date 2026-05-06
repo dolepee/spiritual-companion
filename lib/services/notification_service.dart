@@ -405,38 +405,65 @@ class NotificationService {
           (2100 + prayerInfo.name.hashCode.abs() % 1000);
 
       try {
-        await plugin.zonedSchedule(
-          notificationId,
-          'Quran after ${prayerInfo.name}',
-          'Read one page now and continue from your saved place.',
-          scheduleTime,
-          const NotificationDetails(
-            android: AndroidNotificationDetails(
-              _quranReminderChannelId,
-              'Quran Reminders',
-              channelDescription: 'Reminders for Quran reading',
-              importance: Importance.high,
-              priority: Priority.high,
-              icon: '@mipmap/ic_launcher',
-            ),
-            iOS: DarwinNotificationDetails(
-              presentSound: true,
-            ),
-          ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: DateTimeComponents.time,
-          payload: 'quran-after-prayer:${prayerInfo.name}',
+        await _schedulePostPrayerQuranReminder(
+          plugin: plugin,
+          notificationId: notificationId,
+          prayerName: prayerInfo.name,
+          scheduleTime: scheduleTime,
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         );
       } catch (error) {
-        if (kDebugMode) {
-          print(
-            'Could not schedule Quran reminder for ${prayerInfo.name}: $error',
+        try {
+          await _schedulePostPrayerQuranReminder(
+            plugin: plugin,
+            notificationId: notificationId,
+            prayerName: prayerInfo.name,
+            scheduleTime: scheduleTime,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           );
+        } catch (fallbackError) {
+          if (kDebugMode) {
+            print(
+              'Could not schedule Quran reminder for ${prayerInfo.name}: '
+              '$error; fallback failed: $fallbackError',
+            );
+          }
         }
       }
     }
+  }
+
+  static Future<void> _schedulePostPrayerQuranReminder({
+    required FlutterLocalNotificationsPlugin plugin,
+    required int notificationId,
+    required String prayerName,
+    required tz.TZDateTime scheduleTime,
+    required AndroidScheduleMode androidScheduleMode,
+  }) async {
+    await plugin.zonedSchedule(
+      notificationId,
+      'Quran after $prayerName',
+      'Read one page now and continue from your saved place.',
+      scheduleTime,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _quranReminderChannelId,
+          'Quran Reminders',
+          channelDescription: 'Reminders for Quran reading',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+        iOS: DarwinNotificationDetails(
+          presentSound: true,
+        ),
+      ),
+      androidScheduleMode: androidScheduleMode,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      matchDateTimeComponents: DateTimeComponents.time,
+      payload: 'quran-after-prayer:$prayerName',
+    );
   }
 
   static DateTime nextPostPrayerQuranReminderTime(
