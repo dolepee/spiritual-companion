@@ -58,6 +58,20 @@ void main() {
     expect(openingFive, [1, 2, 3, 4, 5]);
   });
 
+  test('display ayahs include Al-Kahf opening ayahs on first continuation page',
+      () {
+    final displayAyahs = QuranService.getDisplayAyahsForPage(
+      QuranService.getFirstPageForSurah(18) + 1,
+      focusSurahNumber: 18,
+    );
+    final kahfAyahNumbers = displayAyahs
+        .where((ayah) => ayah.surahNumber == 18)
+        .map((ayah) => ayah.numberInSurah);
+
+    expect(
+        kahfAyahNumbers.take(15), List<int>.generate(15, (index) => index + 1));
+  });
+
   test('focused Al-Kahf page keeps metadata on Al-Kahf', () {
     final firstPage = QuranService.getFirstPageForSurah(18);
 

@@ -30,11 +30,10 @@ class QuranPageViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pageAyahs = QuranService.getAyahsForPage(
+    final ayahs = QuranService.getDisplayAyahsForPage(
       pageNumber,
       focusSurahNumber: focusSurahNumber,
     );
-    final ayahs = _includeOpeningAyahsForFirstContinuation(pageAyahs);
 
     if (ayahs.isEmpty) {
       return Center(
@@ -75,41 +74,6 @@ class QuranPageViewer extends StatelessWidget {
         );
       },
     );
-  }
-
-  List<Ayah> _includeOpeningAyahsForFirstContinuation(List<Ayah> pageAyahs) {
-    if (pageAyahs.isEmpty) return pageAyahs;
-
-    final expandedAyahs = <Ayah>[];
-    var startIndex = 0;
-
-    while (startIndex < pageAyahs.length) {
-      final surahNumber = pageAyahs[startIndex].surahNumber;
-      var endIndex = startIndex + 1;
-      while (endIndex < pageAyahs.length &&
-          pageAyahs[endIndex].surahNumber == surahNumber) {
-        endIndex += 1;
-      }
-
-      final sectionAyahs = pageAyahs.sublist(startIndex, endIndex);
-      final firstAyah = sectionAyahs.first;
-      final firstSurahPage = QuranService.getFirstPageForSurah(surahNumber);
-
-      if (firstAyah.numberInSurah > 1 && firstSurahPage == pageNumber - 1) {
-        final openingAyahs = QuranService.getAyahsForPage(
-          firstSurahPage,
-          focusSurahNumber: surahNumber,
-        ).where(
-          (ayah) => ayah.numberInSurah < firstAyah.numberInSurah,
-        );
-        expandedAyahs.addAll(openingAyahs);
-      }
-
-      expandedAyahs.addAll(sectionAyahs);
-      startIndex = endIndex;
-    }
-
-    return expandedAyahs;
   }
 
   Future<Map<String, List<QuranTajweedSegment>>> _getTajweedForAyahs(

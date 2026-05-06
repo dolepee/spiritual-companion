@@ -454,6 +454,48 @@ class QuranService {
     return allAyahs;
   }
 
+  static List<Ayah> getDisplayAyahsForPage(
+    int pageNumber, {
+    int? focusSurahNumber,
+  }) {
+    final pageAyahs = getAyahsForPage(
+      pageNumber,
+      focusSurahNumber: focusSurahNumber,
+    );
+    if (pageAyahs.isEmpty) return pageAyahs;
+
+    final expandedAyahs = <Ayah>[];
+    var startIndex = 0;
+
+    while (startIndex < pageAyahs.length) {
+      final surahNumber = pageAyahs[startIndex].surahNumber;
+      var endIndex = startIndex + 1;
+      while (endIndex < pageAyahs.length &&
+          pageAyahs[endIndex].surahNumber == surahNumber) {
+        endIndex += 1;
+      }
+
+      final sectionAyahs = pageAyahs.sublist(startIndex, endIndex);
+      final firstAyah = sectionAyahs.first;
+      final firstSurahPage = getFirstPageForSurah(surahNumber);
+
+      if (firstAyah.numberInSurah > 1 && firstSurahPage == pageNumber - 1) {
+        final openingAyahs = getAyahsForPage(
+          firstSurahPage,
+          focusSurahNumber: surahNumber,
+        ).where(
+          (ayah) => ayah.numberInSurah < firstAyah.numberInSurah,
+        );
+        expandedAyahs.addAll(openingAyahs);
+      }
+
+      expandedAyahs.addAll(sectionAyahs);
+      startIndex = endIndex;
+    }
+
+    return expandedAyahs;
+  }
+
   static Future<void> _persistSavedAyahs() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(

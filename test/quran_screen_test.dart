@@ -65,6 +65,27 @@ void main() {
     expect(find.text('5'), findsWidgets);
   });
 
+  testWidgets('Quran meaning sheet uses expanded continuation ayahs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const QuranScreen(initialPage: 294),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Ayahs 1-15'), findsWidgets);
+
+    await tester.tap(find.text('Meaning'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Page 294'), findsWidgets);
+    expect(find.text('Al-Kahf 1', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('Quran reader toggles chrome and opens the manage sheet', (
     WidgetTester tester,
   ) async {
