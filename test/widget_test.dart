@@ -109,10 +109,33 @@ void main() {
       final worshipSnapshot =
           await WorshipProgressService.snapshotForDate(DateTime.now());
       expect(worshipSnapshot.quranPagesRead, 1);
-      expect(
-          find.textContaining('Next reminder starts page 43'), findsOneWidget);
+      expect(find.textContaining('Continue from page 43'), findsOneWidget);
     },
   );
+
+  testWidgets('manual Quran reading updates the home Quran page count', (
+    WidgetTester tester,
+  ) async {
+    await QuranService.saveReadingProgress(42);
+
+    await tester.pumpWidget(const SpiritualCompanionApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 / 5'), findsOneWidget);
+
+    await tester.tap(find.text('Quran'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mark read'));
+    await tester.pumpAndSettle();
+
+    expect(QuranService.currentPage, 43);
+
+    await tester.tap(find.byKey(const ValueKey<String>('quran-reader-back')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 / 5'), findsOneWidget);
+  });
 
   testWidgets('Friday Al-Kahf notification opens the surah from ayah 1', (
     WidgetTester tester,
@@ -132,5 +155,6 @@ void main() {
     expect(find.text('Al-Kahf'), findsWidgets);
     expect(find.textContaining('Ayahs 1-4'), findsWidgets);
     expect(find.textContaining('Ayahs 5-15'), findsNothing);
+    expect(find.text('Mark read'), findsNothing);
   });
 }

@@ -356,11 +356,13 @@ class _QuranScreenState extends State<QuranScreen> {
     _scheduleAutoHide();
   }
 
-  Future<void> _completePostPrayerPage() async {
+  Future<void> _markCurrentPageRead({bool postPrayer = false}) async {
     final nextPage = await QuranService.markPageRead(_currentPage);
     if (!mounted) return;
 
-    setState(() => _postPrayerPageCompleted = true);
+    if (postPrayer) {
+      setState(() => _postPrayerPageCompleted = true);
+    }
 
     if (nextPage != _currentPage) {
       await _pageController.animateToPage(
@@ -374,9 +376,13 @@ class _QuranScreenState extends State<QuranScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        content: Text('Saved. Next reminder starts page $nextPage.'),
+        content: Text('Saved. Continue from page $nextPage.'),
       ),
     );
+  }
+
+  Future<void> _completePostPrayerPage() async {
+    await _markCurrentPageRead(postPrayer: true);
   }
 
   @override
@@ -704,10 +710,24 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Widget _buildReadingTools(BuildContext context) {
+    final showInlineMarkRead = widget.initialSurah == null &&
+        (widget.postPrayerPrayerName == null || _postPrayerPageCompleted);
+
     return _ReaderChromeSurface(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       child: Row(
         children: [
+          if (showInlineMarkRead) ...[
+            Expanded(
+              child: _ReaderToolButton(
+                icon: Icons.check_circle_rounded,
+                label: 'Mark read',
+                onPressed: () => _markCurrentPageRead(),
+                tooltip: 'Save this Quran page as read today',
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: _ReaderToolButton(
               icon: Icons.translate_rounded,
