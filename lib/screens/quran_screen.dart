@@ -710,8 +710,8 @@ class _QuranScreenState extends State<QuranScreen> {
   }
 
   Widget _buildReadingTools(BuildContext context) {
-    final showInlineMarkRead =
-        widget.postPrayerPrayerName == null || _postPrayerPageCompleted;
+    final showInlineMarkRead = widget.initialSurah == null &&
+        (widget.postPrayerPrayerName == null || _postPrayerPageCompleted);
 
     return _ReaderChromeSurface(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),

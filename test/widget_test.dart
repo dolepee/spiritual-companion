@@ -155,5 +155,6 @@ void main() {
     expect(find.text('Al-Kahf'), findsWidgets);
     expect(find.textContaining('Ayahs 1-4'), findsWidgets);
     expect(find.textContaining('Ayahs 5-15'), findsNothing);
+    expect(find.text('Mark read'), findsNothing);
   });
 }
