@@ -1,8 +1,30 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spiritual_companion/services/notification_service.dart';
 
 void main() {
   group('NotificationService Quran reminders', () {
+    test('Android manifest declares scheduled notification receivers', () {
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+
+      expect(
+        manifest,
+        contains(
+          'com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver',
+        ),
+      );
+      expect(
+        manifest,
+        contains(
+          'com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver',
+        ),
+      );
+      expect(manifest, contains('android.intent.action.MY_PACKAGE_REPLACED'));
+    });
+
     test('schedules the next day when the post-prayer time already passed', () {
       final prayerTime = DateTime(2026, 5, 5, 19, 10);
       final now = DateTime(2026, 5, 5, 21, 30);
