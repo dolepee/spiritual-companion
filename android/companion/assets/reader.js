@@ -50,7 +50,11 @@ function bookContents(b) {
     : b.ready
       ? btn('checkPages', ic('check') + 'Check saved pages', 'primary') +
         note('The check runs on this phone and uses no mobile data.')
-      : btn('importBook', b.repair ? 'Repair from original APK' : 'Choose original APK', 'primary') +
+      : btn(
+          'importBook',
+          b.repair ? 'Repair from original APK' : 'Choose original APK',
+          'primary',
+        ) +
         note(
           b.repair
             ? 'Only damaged or missing files are replaced.'
@@ -178,7 +182,9 @@ function freePanel() {
     '<div class="freeHead"><div class="spread"><h3>Free reading</h3>' +
     btn('surah:18', ic('Isha') + 'Al-Kahf', 'link') +
     '</div><p class="fine">Choose any surah. ' +
-    (s.page ? 'Your main place stays on page ' + s.page + '.' : 'Your completed reading stays saved.') +
+    (s.page
+      ? 'Your main place stays on page ' + s.page + '.'
+      : 'Your completed reading stays saved.') +
     '</p>' +
     freely +
     places +
@@ -192,6 +198,13 @@ function pageReadings() {
   return chapterFocus
     ? meanings[num].filter(([key]) => +key.split(':')[0] === chapterFocus)
     : meanings[num];
+}
+// A focused surah can omit verses on a shared page in text mode.
+// The printed image always shows every verse on the page.
+function partialReading(text) {
+  return (
+    text && mode === 'browse' && !!chapterFocus && pageReadings().length !== meanings[num].length
+  );
 }
 function arabicPage() {
   return (
@@ -291,11 +304,12 @@ function reader() {
     btn('leave', 'Close', 'secondary') +
     (nextPage ? btn('turn:' + (num + 1), 'Page ' + (num + 1) + ic('right'), 'secondary') : '') +
     '</div>';
+  const partial = partialReading(!usePrint);
   const dual =
     free && s.page === num
       ? btn(
-          'countMain',
-          'Count this page in my main reading',
+          partial ? 'continue' : 'countMain',
+          partial ? 'Read the full page in my main reading' : 'Count this page in my main reading',
           'link inMain',
           '',
           'id="mark" ' + (usePrint ? 'disabled' : ''),
@@ -328,23 +342,38 @@ function reader() {
     '</footer></div>'
   );
 }
-let loadingText = false;
+// Search, tafsir and the reader share one local script. Only the latest
+// request may update the same screen and dialog that started it.
+let pendingText = null;
 function withText(fn) {
-  if (typeof uthmani !== 'undefined') {
-    fn();
-    return;
-  }
-  if (loadingText) return;
-  loadingText = true;
+  if (typeof uthmani !== 'undefined') return fn();
+  const busy = !!pendingText,
+    screen = screenEl.firstElementChild,
+    dialog = modal.firstElementChild,
+    from = view,
+    page = num;
+  pendingText = (ready) => {
+    if (
+      view !== from ||
+      num !== page ||
+      screen !== screenEl.firstElementChild ||
+      dialog !== modal.firstElementChild
+    )
+      return;
+    if (ready) return fn();
+    if ($('openingText')) {
+      $('openingText').innerHTML =
+        '<p>The saved Arabic text could not open.</p>' + btn('retryText', 'Try again', 'secondary');
+    } else flash('The saved text could not open. Please try again.');
+  };
+  if (busy) return;
   const file = document.createElement('script');
   file.src = 'study.js';
-  file.onload = () => {
-    loadingText = false;
-    if ((view === 'reader' || view === 'quran') && typeof uthmani !== 'undefined') fn();
-  };
-  file.onerror = () => {
-    loadingText = false;
-    flash('Reopen the reader to load the Quran text.');
+  file.onload = file.onerror = () => {
+    const finish = pendingText;
+    pendingText = null;
+    file.remove();
+    finish(typeof uthmani !== 'undefined' && typeof tafsir !== 'undefined');
   };
   document.head.appendChild(file);
 }
@@ -368,7 +397,7 @@ function renderReader(keep, top, previousPrint, passage) {
   ) {
     screenEl.innerHTML =
       bar('leave', 'Quran', 'Page ' + num) +
-      '<div class="pad center muted">Opening the Arabic text…</div>';
+      '<div id="openingText" class="pad center muted">Opening the Arabic text…</div>';
     return withText(() => renderReader(false, 0));
   }
   screenEl.innerHTML = reader();
@@ -379,7 +408,8 @@ function renderReader(keep, top, previousPrint, passage) {
     const ref = verseFocus;
     if (keep && passage && $(passage.id)) {
       const v = $(passage.id).getBoundingClientRect();
-      const shift = passage.offset < 0 ? (passage.offset * v.height) / passage.extent : passage.offset;
+      const shift =
+        passage.offset < 0 ? (passage.offset * v.height) / passage.extent : passage.offset;
       frame.scrollTop = v.top - frame.getBoundingClientRect().top - shift;
     } else if (keep) frame.scrollTop = top;
     else if (ref && $('verse-' + ref)) $('verse-' + ref).scrollIntoView({ block: 'start' });
@@ -405,6 +435,7 @@ function renderReader(keep, top, previousPrint, passage) {
 }
 function readerMenu() {
   const text = !$('folio');
+  const partial = partialReading(text);
   return show(
     'Reading tools',
     '<div class="panel list">' +
@@ -421,10 +452,12 @@ function readerMenu() {
       cell('printed', 'book', 'Offline pages', bookLabel(bookState)) +
       (mode === 'browse' && s.page === num
         ? cell(
-            'countMain',
-            'check',
-            'Count in my main reading',
-            'Moves your saved place to the next page',
+            partial ? 'continue' : 'countMain',
+            partial ? 'book' : 'check',
+            partial ? 'Read the full page' : 'Count in my main reading',
+            partial
+              ? 'This page includes another surah'
+              : 'Moves your saved place to the next page',
           )
         : '') +
       (mode === 'continue' && !done()
@@ -504,6 +537,7 @@ function savedVerses() {
 }
 function advanceMain() {
   if (view !== 'reader' || loadedPage !== num || num !== s.page) return;
+  if (partialReading(!$('folio'))) return openMain(false);
   if (!save('advance', { page: num })) return;
   lastPage = num;
   lastPrayer = -1;

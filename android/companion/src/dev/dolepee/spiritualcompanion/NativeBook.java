@@ -425,7 +425,12 @@ final class NativeBook {
                       0);
                 if (readerMode == 0)
                   ui.weighted(ui.link(lower, "Outside salah", () -> openMain(false)), 0);
-                if (readerMode == 2 && number == ui.page())
+                if (readerMode == 2
+                    && number == ui.page()
+                    && image == null
+                    && pageSurahs.partial(number, focusSurah)) {
+                  ui.weighted(ui.link(lower, "Read full page", () -> openMain(false)), 0);
+                } else if (readerMode == 2 && number == ui.page()) {
                   ui.weighted(
                       ui.link(
                           lower,
@@ -439,6 +444,7 @@ final class NativeBook {
                                 .show();
                           }),
                       0);
+                }
                 if (readerMode == 1 && !ui.complete())
                   ui.weighted(ui.link(lower, "After salah", () -> openMain(true)), 0);
               });

@@ -18,7 +18,8 @@ function applyState(data) {
   useAdhkarOptions();
   minutes = s.minutes || [];
   clearTimeout(clockTimer);
-  if (s.until) clockTimer = setTimeout(() => resumeApp(''), Math.max(1100, s.until - Date.now() + 250));
+  if (s.until)
+    clockTimer = setTimeout(() => resumeApp(''), Math.max(1100, s.until - Date.now() + 250));
 }
 function save(op, args = {}) {
   const result = api(op, args);
@@ -81,7 +82,8 @@ function selectField(id, label, options, val) {
     '">' +
     options
       .map(
-        (v, i) => '<option value="' + i + '" ' + (i === val ? 'selected' : '') + '>' + v + '</option>',
+        (v, i) =>
+          '<option value="' + i + '" ' + (i === val ? 'selected' : '') + '>' + v + '</option>',
       )
       .join('') +
     '</select></label>'
@@ -399,7 +401,12 @@ function dayHero(prayers) {
     title +
     '<div class="skyTools">' +
     icon('reminders', 'bell', 'Reading reminders', 'hbell') +
-    icon('dark', s.dark ? 'Dhuhr' : 'Isha', s.dark ? 'Use light theme' : 'Use dark theme', 'hbell') +
+    icon(
+      'dark',
+      s.dark ? 'Dhuhr' : 'Isha',
+      s.dark ? 'Use light theme' : 'Use dark theme',
+      'hbell',
+    ) +
     '</div></div>' +
     (prayers
       ? '<div class="heroText">' + info + '</div>'
@@ -407,7 +414,9 @@ function dayHero(prayers) {
           s.configured ? 'prayer' : 'dates',
           info,
           'heroText',
-          s.configured ? 'Next prayer ' + next() + ' at ' + clock(s.nextTime) : 'Open Hijri calendar',
+          s.configured
+            ? 'Next prayer ' + next() + ' at ' + clock(s.nextTime)
+            : 'Open Hijri calendar',
         )) +
     '</div>'
   );
@@ -434,7 +443,11 @@ function readingTrack() {
       const desc = page ? 'page ' + page + ' read' : current ? 'current reading' : 'reading';
       return btn(
         'slot:' + i,
-        '<span class="prayerStop">' + ic(page ? 'check' : name) + '</span><span>' + name + '</span>',
+        '<span class="prayerStop">' +
+          ic(page ? 'check' : name) +
+          '</span><span>' +
+          name +
+          '</span>',
         'rung ' + (page ? 'filled' : current ? 'live' : ''),
         name + ' · ' + desc,
         current ? 'aria-current="step"' : '',
@@ -498,7 +511,9 @@ function today() {
     ? cell('freeLast', 'book', 'Continue ' + html(heading), 'Free reading · Page ' + last)
     : '';
   const kahf =
-    friday && chapter !== 18 ? cell('surah:18', 'Isha', 'Surah Al-Kahf', 'Friday · Free reading') : '';
+    friday && chapter !== 18
+      ? cell('surah:18', 'Isha', 'Surah Al-Kahf', 'Friday · Free reading')
+      : '';
   const setup = !s.configured
     ? cell(
         'setup',
@@ -544,7 +559,11 @@ function prayerRow(n, i) {
           ? 'Up next'
           : '';
   const icon =
-    '<span class="prayed ' + (marked ? 'checked' : '') + '">' + (marked ? ic('check') : '') + '</span>';
+    '<span class="prayed ' +
+    (marked ? 'checked' : '') +
+    '">' +
+    (marked ? ic('check') : '') +
+    '</span>';
   const clockLabel = s.configured ? clock(minutes[i]) : '';
   return btn(
     'prayed:' + i,
@@ -616,10 +635,22 @@ function progress() {
     weekPanel() +
     '<h3 class="sub">Today’s worship</h3><div class="panel list">' +
     cell('prayer', 'mosque', 'Salah', days + ' of 5 marked as prayed') +
-    cell('begin:0', 'Fajr', 'Morning Adhkar', recited(0) + ' of ' + dhikrs[0].length + ' complete') +
-    cell('begin:1', 'Isha', 'Evening Adhkar', recited(1) + ' of ' + dhikrs[1].length + ' complete') +
+    cell(
+      'begin:0',
+      'Fajr',
+      'Morning Adhkar',
+      recited(0) + ' of ' + dhikrs[0].length + ' complete',
+    ) +
+    cell(
+      'begin:1',
+      'Isha',
+      'Evening Adhkar',
+      recited(1) + ' of ' + dhikrs[1].length + ' complete',
+    ) +
     '</div>' +
-    note('Reading a page and marking a prayer are separate. Missed readings never add extra pages.') +
+    note(
+      'Reading a page and marking a prayer are separate. Missed readings never add extra pages.',
+    ) +
     '</div>'
   );
 }
@@ -663,7 +694,12 @@ function dayRecord(d) {
   let rows = names
     .filter((n) => record[n])
     .map((n) =>
-      cell('browse:' + record[n], n, 'After ' + n, 'Page ' + record[n] + ' · ' + info[record[n]][0]),
+      cell(
+        'browse:' + record[n],
+        n,
+        'After ' + n,
+        'Page ' + record[n] + ' · ' + info[record[n]][0],
+      ),
     )
     .join('');
   rows += h.more[d]
@@ -787,7 +823,12 @@ function settings() {
     '</div>';
   const reading =
     '<h3 class="sub">Quran</h3><div class="panel list">' +
-    cell('start', 'book', 'Main reading', s.page ? 'Next unread · Page ' + s.page : 'Mushaf complete') +
+    cell(
+      'start',
+      'book',
+      'Main reading',
+      s.page ? 'Next unread · Page ' + s.page : 'Mushaf complete',
+    ) +
     cell(
       'printed',
       'offline',
@@ -1069,6 +1110,7 @@ function action(str) {
     case 'freeLast':
       return openFree(s.places.page, s.places.chapter);
     case 'countMain':
+      if (partialReading(!$('folio'))) return openMain(false);
       return show(
         'Count page ' + num + '?',
         '<p class="muted">This is your next unread page. Finish it here to update your main reading, or keep browsing.</p>' +
@@ -1128,6 +1170,9 @@ function action(str) {
         render(true);
         readerOptions();
       }
+      return;
+    case 'retryText':
+      if (view === 'reader' && $('openingText')) render();
       return;
     case 'asText':
       if (preference({ textReader: true })) render(true);
@@ -1300,7 +1345,8 @@ function action(str) {
       );
     case 'mark':
     case 'assign':
-      if (view !== 'reader' || mode !== 'routine' || done() || !$('mark') || $('mark').disabled) return;
+      if (view !== 'reader' || mode !== 'routine' || done() || !$('mark') || $('mark').disabled)
+        return;
       if (!s.configured && a === 'mark')
         return show(
           'Which prayer was this for?',
@@ -1592,7 +1638,8 @@ function resumeApp(slot) {
       );
       return;
     }
-    if ((view === 'reader' && mode !== 'routine') || (view === 'dhikr' && old.day === s.day)) return;
+    if ((view === 'reader' && mode !== 'routine') || (view === 'dhikr' && old.day === s.day))
+      return;
     if (['reader', 'success'].includes(view)) view = 'today';
     render();
     return;

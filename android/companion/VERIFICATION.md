@@ -9,8 +9,8 @@ The release is an in-place update of SC Daily 1.1.1 for Android. The checkout co
 | Application ID | `dev.dolepee.spiritualcompanion` |
 | Previous → current version | 1.1.1 (111) → 2.0.0 (200) |
 | New launcher label | Spiritual Companion |
-| Signed file | 2,543,720 bytes |
-| Signed file SHA-256 | `ad2fef6a7f1644e61cccff7b0387e7d6036c2a114d9a356230d04edb6b75aa29` |
+| Signed file | 2,547,816 bytes |
+| Signed file SHA-256 | `73b9825bed19a9d053d9611f39cf4a7a7bee2eab0a4f92e132755e23db752a56` |
 | Public certificate SHA-256 | `fc7fe94f61757b73acbd21d24d3a22a7d2d935228138630735e5e1893ea8af44` |
 
 The Android tools verified the signature, alignment, package, version and launcher. The release uses the previous Daily certificate. A clean unsigned build from the staged source matched every one of the 57 runtime entries in the signed APK by SHA-256, including DEX, manifest, resources, fonts, offline texts and interface files. ZIP metadata and signatures can vary between builds.
@@ -19,14 +19,14 @@ The Android tools verified the signature, alignment, package, version and launch
 
 | Area | What passed |
 | --- | --- |
-| Upgrading | The 1.1.1 Java code created disposable databases. The new code reopened each in a separate process. All 32 snapshot fields agreed, allowing only the new default where a font was unset. Explicit Amiri and Noto Naskh choices persisted. |
+| Upgrading | The 1.1.1 Java code created disposable databases. The new code reopened each in a separate process. All 32 snapshot fields agreed, allowing only the new default where a font was unset. Explicit Amiri and Noto Naskh choices persisted. A separate Android 15 Robolectric check with native SQLite reopened a database written by the former code and matched all 29 fields of the application response. |
 | Prayer and reading | Missing Fajr kept the same page for Dhuhr. Five separate confirmations advanced five pages. Duplicate taps, stale requests, restart, travel, midnight, manual assignments and page 604 were checked. Confirming and reversing a personal or after-salah reading restored the journal. |
-| Free reading | Al-Kahf, Yaseen and the daily reading kept independent places. A personal reading from the main place advanced only after confirmation. Bookmarks, notes, verse search and history survived navigation. The native membership lookup agreed with the ayah references for all 68,856 page and surah combinations, preserving all 54 shared pages. |
+| Free reading | Al-Kahf, Yaseen and the daily reading kept independent places. A personal reading from the main place advanced only after confirmation. Bookmarks, notes, verse search and history survived navigation. The native membership lookup agreed with the ayah references for all 68,856 page and surah combinations, preserving all 54 shared pages. A focused section of a shared page opens the full page before the user can mark it complete. |
 | Adhkar | Both bundled Arabic typefaces cover the characters used in the Quran and Adhkar. All stored fields in 22 morning and 19 evening entries matched the original project. The interface displayed every Arabic entry, transcription, meaning and reference. Repetition, undo, separate periods, day change and restart were exercised. |
 | Quran content | 114 surahs, 30 juz, 604 ranges, 54 multi-surah pages and 6,236 ordered ayahs matched the original data. Arabic, translation and tafsir were present for each ayah. |
 | Local print | Both the installed archive and file-picker paths imported a verified 604-page fixture. Removing the source still left every page readable. Damaged and missing pages were repaired without replacing intact copies. |
 | Packaged interface | Offline Chromium served the scripts and fonts from the signed APK using the application resource rules. Every local page passed size and SHA-256 checks and decoded at the indexed dimensions. No external resource requests were made in this flow. |
-| Interaction | Real browser touch events exercised anchored pinch zoom, one-finger pan, one-tap Focus, Back, Fit, rotation and direction of free-reading page turns. Focus was retained over a Fajr-to-Dhuhr transition. The responsive suite exercised 12 destinations at 320, 360, 412, 790 and 1280 CSS pixels. |
+| Interaction | Real browser touch events exercised anchored pinch zoom, one-finger pan, one-tap Focus, Back, Fit, rotation and direction of free-reading page turns. Focus was retained over a Fajr-to-Dhuhr transition. Delayed Quran text requests were exercised during search, navigation and dismissal. The responsive suite exercised 12 destinations at 320, 360, 412, 790 and 1280 CSS pixels. |
 | Reminders | Android service adapters exercised alarm scheduling and expiry, channel selection, permission changes, per-prayer delays, suppression of duplicate or late alerts, and separate Adhkar and Friday notifications. |
 | Other tools | Qibla bearing fixtures, tasbih, calendar navigation and both Hijri calendar implementations passed. Design tokens exported successfully and the design specification had no lint errors or warnings. |
 

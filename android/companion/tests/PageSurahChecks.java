@@ -30,11 +30,16 @@ public final class PageSurahChecks {
       if (chapters.size() > 1) shared++;
       for (int surah = 1; surah <= 114; surah++) {
         int expected = chapters.contains(surah) ? surah : 0;
+        if (membership.partial(page, surah) != (expected != 0 && chapters.size() > 1))
+          throw new AssertionError("Partial page " + page + ", surah " + surah);
         if (membership.focus(page, surah) != expected)
           throw new AssertionError("Page " + page + ", surah " + surah);
       }
     }
     if (shared != 54
+        || membership.partial(293, 0)
+        || !membership.partial(293, 18)
+        || membership.partial(294, 18)
         || membership.focus(603, 111) != 111
         || membership.focus(604, 111) != 0
         || membership.focus(293, 17) != 17

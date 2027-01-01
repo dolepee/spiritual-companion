@@ -134,7 +134,8 @@ def check_upgrade_experience():
         "Dhuhr preserves the page and Focus across a missed Fajr",
     )
     check(
-        "handleBack()&&!printedView.full()&&view==='reader'", "Back exits Focus before leaving the book"
+        "handleBack()&&!printedView.full()&&view==='reader'",
+        "Back exits Focus before leaving the book",
     )
     click("mark")
     check(
@@ -182,10 +183,104 @@ def check_upgrade_experience():
     click("leave today")
 
 
+def check_shared_pages_and_loading():
+    global has_print
+    has_print = False
+
+    def pause_study():
+        p.reload()
+        # Hold the real local script until the test chooses the next action.
+        ev("""() => {
+            const append = document.head.appendChild.bind(document.head);
+            window.copies = 0;
+            document.head.appendChild = node => {
+              if (!node.src?.endsWith('/study.js')) return append(node);
+              window.copies++;
+              window.releaseStudy = () => new Promise((resolve, reject) => {
+                node.addEventListener("load", () => resolve(true));
+                node.addEventListener("error", () => reject(new Error("Local study script failed")));
+                append(node);
+              });
+              window.failStudy = () => node.onerror();
+              return node;
+            };
+        }""")
+
+    pause_study()
+    check("save('start',{previous:s.page,page:293})", "Set the main place to the start of Al-Kahf")
+    click("quran")
+    p.fill("#ql-query", "2:255")
+    click("searchAyah")
+    ev("openFree(293,18)")
+    check("!!$('openingText')&&copies===1", "Search and reader share one local text load")
+    ev("releaseStudy()")
+    p.wait_for_selector(".textPage")
+    check(
+        "view==='reader'&&modal.hidden&&s.page===293&&pageReadings().length===4&&!!$('verse-18:1')&&!$('verse-17:105')",
+        "Opening Al-Kahf during a search finishes the reading view without reopening search",
+    )
+    check(
+        "!!document.querySelector('.inMain[data-act=continue]')&&!document.querySelector('[data-act=countMain]')",
+        "A focused chapter on a shared page cannot count as the full page",
+    )
+    click("readMenu")
+    check(
+        "!!modal.querySelector('[data-act=continue]')&&!modal.querySelector('[data-act=countMain]')",
+        "The tools menu also offers the full page first",
+    )
+    click("continue")
+    check(
+        "mode==='continue'&&s.page===293&&s.places[18]===293&&pageReadings().length===11&&!!$('verse-17:105')&&!!$('verse-18:4')",
+        "All seven Al-Isra ayahs and four Al-Kahf ayahs appear before main confirmation",
+    )
+    click("advance")
+    check(
+        "s.page===294&&s.places[18]===293",
+        "Only explicit full-page completion advances the main place",
+    )
+    ev("openFree(294,18)")
+    check(
+        "!!document.querySelector('.inMain[data-act=countMain]')&&pageReadings().length===11",
+        "A complete single-surah page can still be counted",
+    )
+    pause_study()
+    click("quran")
+    ev("openFree(293,18)")
+    check("handleBack()&&view==='quran'", "Back works while the local text is still opening")
+    ev("releaseStudy()")
+    assert ev("typeof uthmani!=='undefined'&&!pendingText")
+    check(
+        "view==='quran'&&!!$('ql-query')&&!$('frame')&&modal.hidden",
+        "The delayed text load cannot overwrite the library after Back",
+    )
+    pause_study()
+    click("quran")
+    ev("openFree(293,18)")
+    ev("failStudy()")
+    click("retryText")
+    ev("releaseStudy()")
+    p.wait_for_selector(".textPage")
+    check(
+        "copies===2&&!!$('verse-18:1')&&s.page===294",
+        "A failed local load can be retried without losing progress",
+    )
+    has_print = True
+    pause_study()
+    click("quran continue")
+    p.wait_for_selector("#frame[data-fit] #folio")
+    click("readMenu tafsir")
+    check("copies===1&&handleBack()", "Tafsir load can be dismissed")
+    ev("releaseStudy()")
+    assert ev("typeof tafsir!=='undefined'&&!pendingText")
+    check("modal.hidden&&!!$('folio')&&s.page===294", "A dismissed tafsir does not reopen later")
+
+
 def run_web_tests():
     global now, has_print
     real = base.parent.parent / "assets/adhkar_data.json"
-    baseline = json.loads((real if real.is_file() else base / "tests/adhkar-original.json").read_text())
+    baseline = json.loads(
+        (real if real.is_file() else base / "tests/adhkar-original.json").read_text()
+    )
     active = ev("dhikrs")
     for i, period in enumerate(["morning", "evening"]):
         assert len(active[i]) == len(baseline[period])
@@ -199,7 +294,10 @@ def run_web_tests():
     p.fill("#adSearch", "Ayatul")
     check("document.querySelectorAll('#adMatches .cell').length===1", "Adhkar search by title")
     p.fill("#adSearch", "بسم الله")
-    check("document.querySelectorAll('#adMatches .cell').length>0", "Arabic search ignores vowel marks")
+    check(
+        "document.querySelectorAll('#adMatches .cell').length>0",
+        "Arabic search ignores vowel marks",
+    )
     click("dismiss list:0 begin:0 count finishdhikr count count")
     check("s.counts[0][75]===1&&s.counts[0][76]===2&&pos===1", "Three Quls counted by complete set")
     p.reload()
@@ -213,7 +311,10 @@ def run_web_tests():
     click("adhkar list:1 item:1 count")
     check("s.counts[1][76]===1&&s.counts[0][76]===1", "Evening and morning have independent counts")
     click("adhkar list:0 item:17 target:100")
-    check("goalOf(dhikrs[0][17],0)===100&&goalOf(dhikrs[1][16],1)===10", "Long Tahleel is morning-only")
+    check(
+        "goalOf(dhikrs[0][17],0)===100&&goalOf(dhikrs[1][16],1)===10",
+        "Long Tahleel is morning-only",
+    )
     click("target:10 size setsize:36 pref:latin pref:meaning dismiss")
     check(
         "s.size===36&&document.querySelectorAll('.duaMore[open]').length===2",
@@ -235,7 +336,11 @@ def run_web_tests():
                 v["english"],
                 v["reference"],
             ]
-            assert ev("$('reading').scrollWidth<=$('reading').clientWidth+1"), (pos, t, "horizontal")
+            assert ev("$('reading').scrollWidth<=$('reading').clientWidth+1"), (
+                pos,
+                t,
+                "horizontal",
+            )
             ev(
                 """()=>{const d=dhikrs[period][pos];for(let j=countOf(d);j<goalOf(d);j++)action('count')}"""
             )
@@ -278,7 +383,9 @@ def run_web_tests():
     ev("openWorship('evening')")
     check("view==='dhikr'&&period===1&&s.page===2", "Evening notification opens the correct set")
     ev("openWorship('friday')")
-    check("mode==='browse'&&num===293&&s.page===2", "Friday notification opens Al-Kahf independently")
+    check(
+        "mode==='browse'&&num===293&&s.page===2", "Friday notification opens Al-Kahf independently"
+    )
     click("leave today quran continue")
     p.wait_for_selector("#mark:enabled")
     click("advance")
@@ -346,11 +453,13 @@ def run_web_tests():
     p.fill("#ql-query", "2:255")
     click("searchAyah")
     check(
-        "document.querySelectorAll('.verseHit').length===1", "Ayah reference lookup returns one result"
+        "document.querySelectorAll('.verseHit').length===1",
+        "Ayah reference lookup returns one result",
     )
     click("goVerse:2:255")
     check(
-        "num===42&&s.page===5&&!!$('verse-2:255')", "Ayatul Kursi opens in a separate reading on page 42"
+        "num===42&&s.page===5&&!!$('verse-2:255')",
+        "Ayatul Kursi opens in a separate reading on page 42",
     )
     click("leave")
     p.fill("#ql-query", "الرحمن")
@@ -364,7 +473,9 @@ def run_web_tests():
     click("searchAyah")
     check("document.querySelectorAll('.verseHit').length===20", "English verse search is paginated")
     click("moreResults")
-    check("document.querySelectorAll('.verseHit').length===40", "More English search results appear")
+    check(
+        "document.querySelectorAll('.verseHit').length===40", "More English search results appear"
+    )
     click("dismiss lib:clear surah:18 leave today progress")
     check(
         "document.querySelector('.wcur span').textContent==='3'",
@@ -393,8 +504,12 @@ def run_web_tests():
     click("leave today")
     now += 86400000
     ev("window.testClock=" + str(now) + ";resumeApp('')")
-    check("recited(0)===0&&recited(1)===0&&s.page===5", "Adhkar reset on a fresh day, Quran stays saved")
+    check(
+        "recited(0)===0&&recited(1)===0&&s.page===5",
+        "Adhkar reset on a fresh day, Quran stays saved",
+    )
     check_upgrade_experience()
+    check_shared_pages_and_loading()
     print("Errors", errors)
     assert not errors
 

@@ -12,6 +12,10 @@ final class PageSurahs {
     if (entries.length() != 604) throw new IllegalArgumentException("Incomplete page index");
   }
 
+  boolean partial(int page, int chapter) {
+    return focus(page, chapter) != 0 && entries.optJSONArray(page - 1).length() > 1;
+  }
+
   // A turn beyond the focused surah still saves the last free page, but must
   // leave the final valid place for that surah intact.
   int focus(int page, int requested) {
