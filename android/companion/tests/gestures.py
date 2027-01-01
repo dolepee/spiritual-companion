@@ -122,13 +122,36 @@ def check_reader(p):
     before = position()
     assert ev("$('frame').dataset.fit==='frame'")
     click("lens:plus")
-    assert position()["scale"] > before["scale"], (before, position())
+    assert 1.18 < position()["scale"] / before["scale"] < 1.22, (before, position())
     touch("Start", (90, 300))
     touch("Move", (166, 300))
     touch("Move", (260, 309))
     touch("End")
     assert ev("num===294&&s.page===2"), position()
     print("PASS Free-reading swipe direction, zoomed pan and separate main position")
+    # A new tap after a swipe must register exactly one zoom step. Reopen
+    # the preceding page each time to reset the framing and scroll offset.
+    for rep in range(4):
+        click("turn:293")
+        ready()
+        assert ev("num===293")
+        touch("Start", (90, 300))
+        touch("Move", (166, 300))
+        touch("Move", (260, 309))
+        touch("End")
+        ready()
+        before = position()
+        click("lens:plus")
+        after = position()
+        assert after["num"] == 294 and 1.18 < after["scale"] / before["scale"] < 1.22, (
+            rep,
+            before,
+            after,
+        )
+    p.locator('[data-act="lens:minus"]').press("Enter")
+    assert abs(position()["scale"] - before["scale"]) <= 1
+    assert ev("num===294&&s.page===2&&!Object.keys(s.read).length")
+    print("PASS Consecutive swipe-to-zoom taps and keyboard control each change zoom exactly once")
     click("lens:focus")
     p.set_viewport_size({"width": 800, "height": 390})
     p.wait_for_timeout(180)

@@ -10,7 +10,7 @@ The release is an in-place update of SC Daily 1.1.1 for Android. The checkout co
 | Previous → current version | 1.1.1 (111) → 2.0.0 (200) |
 | New launcher label | Spiritual Companion |
 | Signed file | 2,547,816 bytes |
-| Signed file SHA-256 | `73b9825bed19a9d053d9611f39cf4a7a7bee2eab0a4f92e132755e23db752a56` |
+| Signed file SHA-256 | `53c1bd422962ea123db3ee17a1f2126b425dcf340579280d3eea72c081990312` |
 | Public certificate SHA-256 | `fc7fe94f61757b73acbd21d24d3a22a7d2d935228138630735e5e1893ea8af44` |
 
 The Android tools verified the signature, alignment, package, version and launcher. The release uses the previous Daily certificate. A clean unsigned build from the staged source matched every one of the 57 runtime entries in the signed APK by SHA-256, including DEX, manifest, resources, fonts, offline texts and interface files. ZIP metadata and signatures can vary between builds.
@@ -26,7 +26,7 @@ The Android tools verified the signature, alignment, package, version and launch
 | Quran content | 114 surahs, 30 juz, 604 ranges, 54 multi-surah pages and 6,236 ordered ayahs matched the original data. Arabic, translation and tafsir were present for each ayah. |
 | Local print | Both the installed archive and file-picker paths imported a verified 604-page fixture. Removing the source still left every page readable. Damaged and missing pages were repaired without replacing intact copies. |
 | Packaged interface | Offline Chromium served the scripts and fonts from the signed APK using the application resource rules. Every local page passed size and SHA-256 checks and decoded at the indexed dimensions. No external resource requests were made in this flow. |
-| Interaction | Real browser touch events exercised anchored pinch zoom, one-finger pan, one-tap Focus, Back, Fit, rotation and direction of free-reading page turns. Focus was retained over a Fajr-to-Dhuhr transition. Delayed Quran text requests were exercised during search, navigation and dismissal. The responsive suite exercised 12 destinations at 320, 360, 412, 790 and 1280 CSS pixels. |
+| Interaction | Real browser touch events exercised anchored pinch zoom, one-finger pan, one-tap Focus, repeated swipe-to-zoom taps, keyboard zoom, Back, Fit, rotation and direction of free-reading page turns. Focus was retained over a Fajr-to-Dhuhr transition. Delayed Quran text requests were exercised during search, navigation and dismissal. The responsive suite exercised 12 destinations at 320, 360, 412, 790 and 1280 CSS pixels. |
 | Reminders | Android service adapters exercised alarm scheduling and expiry, channel selection, permission changes, per-prayer delays, suppression of duplicate or late alerts, and separate Adhkar and Friday notifications. |
 | Other tools | Qibla bearing fixtures, tasbih, calendar navigation and both Hijri calendar implementations passed. Design tokens exported successfully and the design specification had no lint errors or warnings. |
 

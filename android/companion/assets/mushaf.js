@@ -266,6 +266,16 @@ function attachPrintedView(frame, img, page, previous) {
       if (info[next]) openFree(next, chapterFocus);
     }
   }
+  // The page already handles taps, swipes and pinch through Pointer Events.
+  // A browser fling can otherwise consume the first toolbar tap after a turn.
+  // Leave toolbar buttons on the normal click path for touch and keyboard.
+  frame.addEventListener(
+    'touchstart',
+    (event) => {
+      if (event.cancelable) event.preventDefault();
+    },
+    { passive: false },
+  );
   frame.addEventListener('pointerdown', down);
   frame.addEventListener('pointermove', move);
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
