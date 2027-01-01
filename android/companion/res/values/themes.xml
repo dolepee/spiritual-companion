@@ -1,0 +1,2 @@
+<resources><style name="Companion" parent="android:style/Theme.Material.Light.NoActionBar">
+<item name="android:windowBackground">#103e38</item><item name="android:statusBarColor">#103e38</item><item name="android:navigationBarColor">#103e38</item><item name="android:colorAccent">#115747</item></style></resources>

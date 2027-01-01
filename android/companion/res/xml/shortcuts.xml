@@ -1,0 +1,22 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="daily" android:icon="@drawable/tab_book" android:shortcutShortLabel="@string/quick_daily">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.dolepee.spiritualcompanion" android:targetClass="dev.dolepee.spiritualcompanion.MainActivity">
+      <extra android:name="open" android:value="daily"/>
+    </intent>
+  </shortcut>
+  <shortcut android:shortcutId="morning" android:icon="@drawable/tab_sunrise" android:shortcutShortLabel="@string/quick_morning">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.dolepee.spiritualcompanion" android:targetClass="dev.dolepee.spiritualcompanion.MainActivity">
+      <extra android:name="open" android:value="morning"/>
+    </intent>
+  </shortcut>
+  <shortcut android:shortcutId="evening" android:icon="@drawable/tab_moon" android:shortcutShortLabel="@string/quick_evening">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.dolepee.spiritualcompanion" android:targetClass="dev.dolepee.spiritualcompanion.MainActivity">
+      <extra android:name="open" android:value="evening"/>
+    </intent>
+  </shortcut>
+  <shortcut android:shortcutId="friday" android:icon="@drawable/tab_book" android:shortcutShortLabel="@string/quick_friday">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.dolepee.spiritualcompanion" android:targetClass="dev.dolepee.spiritualcompanion.MainActivity">
+      <extra android:name="open" android:value="friday"/>
+    </intent>
+  </shortcut>
+</shortcuts>

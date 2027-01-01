@@ -1,0 +1,3703 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="theme-color" content="#103e38" />
+    <title>Spiritual Companion</title>
+    <style>
+      @font-face {
+        font-display: swap;
+        font-family: 'DM Sans';
+        src: url(reg.ttf);
+      }
+      @font-face {
+        font-display: swap;
+        font-family: 'DM Sans';
+        src: url(bold.ttf);
+        font-weight: 700;
+      }
+      @font-face {
+        font-display: swap;
+        font-family: Fraunces;
+        src: url(serif.ttf);
+      }
+      @font-face {
+        font-display: swap;
+        font-family: 'Noto Naskh Arabic';
+        src: url(arabic.ttf);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        overscroll-behavior: none;
+        color: #173e36;
+        background: #efeee5;
+        font:
+          15px/1.45 'DM Sans',
+          Arial,
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-weight: 400;
+        font-family: Fraunces, Georgia, serif;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      h2 {
+        font-size: 27px;
+      }
+      h3 {
+        font-size: 22px;
+      }
+      h4 {
+        font-size: 18px;
+      }
+      small {
+        font-size: 13px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        touch-action: manipulation;
+        font-weight: bold;
+      }
+      button:active {
+        opacity: 0.74;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #cd9641;
+        outline-offset: -3px;
+      }
+      svg.i {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .eyebrow {
+        font-size: 11px;
+        line-height: 1.26;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.65px;
+        color: var(--bronze, #936225);
+      }
+      .flex,
+      .spread,
+      .brand,
+      .cell,
+      .nav,
+      .tool {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .brand {
+        font:
+          19px Fraunces,
+          serif;
+        letter-spacing: -0.55px;
+        gap: 9px;
+      }
+      .brand svg {
+        height: 30px;
+        width: 30px;
+        color: #e8c07f;
+      }
+      .fill {
+        flex: 1;
+        min-width: 0;
+      }
+      .muted {
+        color: var(--muted, #536c64);
+        font-size: 14px;
+        line-height: 1.52;
+      }
+      .fine {
+        font-size: 12px;
+        color: var(--muted, #536c64);
+        line-height: 1.5;
+      }
+      .spacer {
+        height: 16px;
+      }
+      .center {
+        text-align: center;
+      }
+      #world {
+        height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(50px, 9vw, 155px);
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+      }
+      #app {
+        --paper: #faf8f1;
+        --panel: #fffef9;
+        --ink: #143b34;
+        --muted: #566c63;
+        --border: #e4e6dc;
+        --pale: #e6efe5;
+        --active: #115747;
+        --bronze: #896028;
+        --base: #0f5144;
+        --sh: 0 8px 23px #173e340e, 0 1px 3px #173e3408;
+        --unit: 20px;
+        background: var(--paper);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        width: 402px;
+        height: min(858px, 95dvh);
+        overflow: hidden;
+        border-radius: 40px;
+        border: 7px solid #142c27;
+        box-shadow:
+          0 22px 60px #143b3426,
+          0 5px 18px #143b3433;
+        isolation: isolate;
+      }
+      #app.dark {
+        --paper: #101f1c;
+        --panel: #1b312d;
+        --ink: #f7f4e6;
+        --muted: #bfd0c6;
+        --border: #344841;
+        --pale: #24473e;
+        --active: #a8dfc6;
+        --bronze: #e9c18a;
+        --base: #236856;
+        --sh: 0 9px 18px #0001;
+      }
+      #screen {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .scroll {
+        overflow: auto;
+        flex: 1;
+        min-height: 0;
+        scrollbar-width: none;
+        overscroll-behavior: contain;
+      }
+      .scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .pad {
+        padding: 0 var(--unit) 20px;
+      }
+      .icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .edge {
+        margin-right: -11px;
+      }
+      .back {
+        margin-left: -11px;
+      }
+      .primary,
+      .secondary {
+        border-radius: 15px;
+        min-height: 51px;
+        padding: 0 17px;
+        font-weight: 700;
+        text-align: center;
+        width: 100%;
+      }
+      .primary {
+        color: #fffef5;
+        background: var(--base, #114d41);
+      }
+      .secondary {
+        background: var(--panel, #ffffff85);
+        border: 1px solid var(--border, #cdd5c9);
+        color: var(--active, #164b3f);
+      }
+      .primary svg,
+      .secondary svg {
+        width: 19px;
+        height: 19px;
+      }
+      .link {
+        color: var(--active, #164b3f);
+        font-size: 14px;
+      }
+      .panel {
+        border-radius: 22px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        box-shadow: var(--sh);
+        padding: 19px;
+      }
+      .nav {
+        background: var(--panel);
+        justify-content: space-around;
+        gap: 0;
+        border-top: 1px solid var(--border);
+        padding: 8px 4px max(9px, env(safe-area-inset-bottom));
+        flex-shrink: 0;
+      }
+      .nav button {
+        flex: 1;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 11.7px;
+        color: var(--muted);
+        font-weight: 400;
+        min-height: 52px;
+      }
+      .nav button span {
+        display: grid;
+        place-items: center;
+        height: 30px;
+        width: 55px;
+        border-radius: 50px;
+      }
+      .nav button[aria-current] {
+        color: var(--active);
+        font-weight: bold;
+      }
+      .nav button[aria-current] span {
+        background: var(--pale);
+      }
+      .hero {
+        position: relative;
+        padding: calc(10px + env(safe-area-inset-top)) var(--unit) 0;
+        color: #fffdf2;
+        height: clamp(218px, 31dvh, 260px);
+        overflow: hidden;
+        background: #103d36;
+      }
+      .hero > .art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .hero > .top,
+      .hero > .now {
+        position: relative;
+      }
+      .now {
+        margin-top: clamp(14px, 2.1dvh, 26px);
+      }
+      .now h1 {
+        text-shadow: 0 1px 4px #183f354d;
+        font-size: 48px;
+        letter-spacing: -2px;
+        line-height: 1.17;
+        margin: 2px 0 6px;
+      }
+      .now .eyebrow {
+        color: #ffdf9d;
+        letter-spacing: 1.4px;
+      }
+      .now .time {
+        font-size: 14px;
+        color: #fff;
+        text-shadow: 0 1px 3px #052822;
+      }
+      .now .time span {
+        opacity: 0.7;
+        margin: 0 4px;
+      }
+      .readCard {
+        margin-top: -38px;
+        position: relative;
+        padding: 21px 20px 18px;
+      }
+      .readCard h2 {
+        font-size: 29px;
+        letter-spacing: -1.12px;
+        margin: 6px 0 4px;
+      }
+      .readCard .primary,
+      .readCard .secondary {
+        margin-top: 17px;
+      }
+      .readCard .muted {
+        font-size: 14px;
+      }
+      .book {
+        width: 82px;
+        height: 95px;
+        flex-shrink: 0;
+        margin: -3px 0 -3px 0;
+      }
+      .readCard .eyebrow {
+        font-size: 10.6px;
+      }
+      .routine {
+        margin: 22px 0 21px;
+      }
+      .routine small {
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .routine h3 {
+        font-size: 20px;
+      }
+      .track {
+        display: flex;
+        justify-content: space-between;
+        margin: 15px -5px 0;
+        position: relative;
+      }
+      .track:before {
+        position: absolute;
+        content: '';
+        background: var(--border);
+        top: 18px;
+        height: 2px;
+        left: 9%;
+        right: 9%;
+      }
+      .track > div {
+        z-index: 1;
+        text-align: center;
+        flex: 1;
+        font-size: 12px;
+        color: var(--muted);
+        letter-spacing: -0.2px;
+      }
+      .track i {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        height: 37px;
+        width: 37px;
+        margin: 0 auto 6px;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 0 0 4px var(--paper);
+      }
+      .track .current {
+        color: var(--active);
+        font-weight: 700;
+      }
+      .track .current i {
+        border: 1.5px solid var(--active);
+        background: var(--pale);
+      }
+      .track .read i {
+        background: var(--base);
+        color: #fff;
+        border-color: var(--base);
+      }
+      .track svg {
+        width: 19px;
+        height: 19px;
+      }
+      .teaser {
+        position: relative;
+        color: #173e36;
+        text-align: left;
+        background: #efead6;
+        border: 1px solid #eae0c7;
+        border-radius: 19px;
+        overflow: hidden;
+        width: 100%;
+        font-weight: 400;
+        justify-content: space-between;
+        padding: 18px 15px;
+        gap: 12px;
+      }
+      .teaser.pm {
+        background: #e5ebec;
+        border-color: #d6e0e3;
+        color: #193943;
+      }
+      .teaser > .mini {
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+      }
+      .teaser h4 {
+        font-size: 19.5px;
+        letter-spacing: -0.7px;
+        margin-bottom: 5px;
+      }
+      .teaser .by {
+        font-size: 12.4px;
+        color: #455d55;
+      }
+      .teaser + .teaser {
+        margin-top: 13px;
+      }
+      .dark .teaser {
+        background: #37392b;
+        border-color: #494d3b;
+        color: #f8eed5;
+      }
+      .dark .teaser.pm {
+        background: #203c42;
+        color: #e2f0f3;
+        border-color: #354c55;
+      }
+      .dark .teaser .by {
+        color: #d3dacc;
+      }
+      .head {
+        padding: calc(19px + env(safe-area-inset-top)) var(--unit) 16px;
+      }
+      .head .eyebrow {
+        margin: 6px 0 8px;
+      }
+      .head .muted {
+        margin-top: 9px;
+      }
+      .head h1 {
+        font-size: 33px;
+      }
+      .bar {
+        padding: calc(10px + env(safe-area-inset-top)) var(--unit) 10px;
+        min-height: 65px;
+      }
+      .bar h3 {
+        font-size: 19px;
+      }
+      .bar .fine {
+        margin-top: 2px;
+      }
+      .sub {
+        font:
+          21px Fraunces,
+          serif;
+        letter-spacing: -0.65px;
+        margin: 24px 0 12px;
+      }
+      .cell {
+        width: 100%;
+        text-align: left;
+        padding: 14px 0;
+        justify-content: space-between;
+        font-weight: 400;
+        min-height: 68px;
+        gap: 13px;
+      }
+      .cell + .cell {
+        border-top: 1px solid var(--border);
+      }
+      .cell strong {
+        font-size: 15px;
+      }
+      .cell .fine {
+        margin-top: 2px;
+      }
+      .cell .i {
+        height: 20px;
+        width: 20px;
+      }
+      .glyph {
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        height: 41px;
+        width: 41px;
+        color: var(--active);
+        background: var(--pale);
+        flex-shrink: 0;
+      }
+      .list {
+        padding: 1px 16px;
+      }
+      .offset {
+        color: var(--active);
+        font-size: 13px;
+        font-weight: bold;
+      }
+      .note {
+        font-size: 13px;
+        display: flex;
+        gap: 10px;
+        line-height: 1.55;
+        align-items: flex-start;
+        color: var(--muted);
+        margin: 16px 1px;
+      }
+      .note svg {
+        width: 18px;
+        height: 18px;
+        margin-top: 1px;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        font-size: 14px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        border-radius: 13px;
+        flex: 1;
+        min-width: 48px;
+        padding: 0 9px;
+      }
+      .chip.on {
+        background: var(--base);
+        border-color: var(--base);
+        color: #fff;
+      }
+      .switch {
+        width: 49px;
+        background: var(--muted);
+        height: 28px;
+        border-radius: 28px;
+        padding: 4px;
+        flex-shrink: 0;
+      }
+      .switch b {
+        background: #fff;
+        border-radius: 50%;
+        display: block;
+        height: 20px;
+        width: 20px;
+      }
+      .switch.on {
+        background: var(--base);
+      }
+      .switch.on b {
+        margin-left: auto;
+      }
+      #modal {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: flex-end;
+        background: #041e1a80;
+        backdrop-filter: blur(3px);
+      }
+      #modal[hidden] {
+        display: none;
+      }
+      .sheet {
+        max-height: 92%;
+        overflow: auto;
+        width: 100%;
+        background: var(--paper);
+        padding: 9px 21px 24px;
+        border-radius: 28px 28px 0 0;
+      }
+      .sheet h2 {
+        margin: 6px 0;
+        font-size: 28px;
+      }
+      .sheet .eyebrow {
+        display: block;
+      }
+      .sheet .primary {
+        margin-top: 20px;
+      }
+      .sheet .muted {
+        margin-top: 7px;
+      }
+      .sheet .cell {
+        margin: 6px 0;
+      }
+      .sheet .sub {
+        margin-top: 17px;
+      }
+      .sheet input {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--panel);
+        padding: 10px;
+        color: var(--ink);
+        width: 85px;
+        text-align: center;
+        font-size: 24px;
+        min-height: 48px;
+      }
+      .adjust {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 17px;
+        margin: 9px 0;
+      }
+      .adjust .icon {
+        border: 1px solid var(--border);
+        color: var(--active);
+      }
+      .reader {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .pageFrame {
+        overflow: auto;
+        flex: 1;
+        min-height: 0;
+        background: #fff;
+        display: flex;
+        align-items: safe center;
+        justify-content: safe center;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      .pageFrame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        flex-shrink: 0;
+        cursor: zoom-in;
+      }
+      .foot {
+        padding: 13px var(--unit) max(17px, env(safe-area-inset-bottom));
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+      }
+      .foot .fine {
+        margin-bottom: 11px;
+      }
+      .foot .flex {
+        gap: 8px;
+      }
+      .foot .icon {
+        color: var(--active);
+        background: var(--pale);
+      }
+      .foot .secondary {
+        width: auto;
+        flex: 1;
+        font-size: 14px;
+        padding: 0 10px;
+      }
+      .progress {
+        height: 5px;
+        overflow: hidden;
+        background: var(--border);
+        border-radius: 8px;
+        display: flex;
+        gap: 3px;
+        margin: 6px 0 20px;
+      }
+      .progress span {
+        height: 100%;
+        background: var(--active);
+        display: block;
+        border-radius: 4px;
+      }
+      .arabic {
+        font:
+          30px/1.95 'Noto Naskh Arabic',
+          serif;
+        direction: rtl;
+        text-align: center;
+        white-space: pre-line;
+        margin: 18px 0;
+      }
+      .dhikr {
+        margin-top: 8px;
+      }
+      .dhikr h2 {
+        margin-top: 9px;
+      }
+      .detail {
+        font-size: 14px;
+        line-height: 1.6;
+        border-top: 1px solid var(--border);
+        padding: 15px 0 0;
+      }
+      .detail p {
+        margin-bottom: 12px;
+      }
+      .detail .fine {
+        color: var(--bronze);
+      }
+      .count {
+        font-size: 19px;
+        font-weight: bold;
+        letter-spacing: -0.5px;
+      }
+      .count span {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .meter {
+        border-bottom: 1px solid var(--border);
+        padding: 5px 0 11px;
+        margin-bottom: 11px;
+      }
+      .meter .link {
+        min-height: 44px;
+      }
+      .complete {
+        margin: 8dvh 0 18px;
+      }
+      .complete .glyph {
+        height: 82px;
+        width: 82px;
+        margin: auto auto 22px;
+        border-radius: 50%;
+      }
+      .complete svg {
+        width: 38px;
+        height: 38px;
+      }
+      .complete h2 {
+        margin: 11px auto;
+      }
+      .complete .muted {
+        max-width: 290px;
+        margin: 0 auto 26px;
+      }
+      .complete .secondary {
+        margin-top: 12px;
+      }
+      @media (max-height: 800px) {
+        .hero {
+          height: 218px;
+        }
+        .now {
+          margin-top: 10px;
+        }
+        .now h1 {
+          font-size: 42px;
+        }
+        .readCard {
+          margin-top: -32px;
+          padding: 16px;
+        }
+        .routine {
+          margin: 19px 0;
+        }
+        .track {
+          margin-top: 12px;
+        }
+        .teaser {
+          padding: 12px;
+        }
+        .readCard .primary,
+        .readCard .secondary {
+          margin-top: 12px;
+        }
+        .teaser > .mini {
+          height: 50px;
+          width: 50px;
+        }
+        .nav {
+          padding: 6px 0;
+        }
+        .head {
+          padding-top: 13px;
+        }
+      }
+      @media (max-width: 880px) {
+        .nav {
+          padding-bottom: 6px;
+        }
+      }
+      @media (max-width: 374px) {
+        #app {
+          --unit: 15px;
+        }
+        .book {
+          width: 68px;
+          height: 82px;
+        }
+        .readCard h2 {
+          font-size: 25px;
+        }
+        .teaser h4 {
+          font-size: 18px;
+        }
+        .teaser {
+          gap: 8px;
+        }
+        .teaser .by {
+          font-size: 12px;
+        }
+        .nav button {
+          font-size: 11.5px;
+        }
+        .primary,
+        .secondary {
+          font-size: 14px;
+        }
+        .hero {
+          height: 211px;
+        }
+        .bar h3 {
+          font-size: 17px;
+        }
+        .hero .brand {
+          font-size: 17px;
+        }
+        .now .time {
+          font-size: 13px;
+        }
+        .bar {
+          gap: 4px;
+        }
+        .track > div {
+          font-size: 11.5px;
+        }
+      }
+      @media (max-height: 700px) {
+        .hero {
+          height: 196px;
+        }
+        .now h1 {
+          font-size: 37px;
+        }
+        .hero .now {
+          margin-top: 6px;
+        }
+        .readCard {
+          margin-top: -25px;
+        }
+        .book {
+          height: 75px;
+          width: 63px;
+        }
+        .routine {
+          margin: 16px 0;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .sheet {
+          animation: rise 0.2s ease-out;
+        }
+        @keyframes rise {
+          from {
+            transform: translateY(12px);
+            opacity: 0.6;
+          }
+        }
+      }
+      #world {
+        background: #103e38;
+        height: 100vh;
+        height: 100dvh;
+      }
+      #app {
+        border-radius: 0;
+        width: 100%;
+        height: 100%;
+        max-width: 680px;
+        border: 0;
+        box-shadow: none;
+      }
+      button,
+      .icon {
+        min-height: 48px;
+      }
+      .icon {
+        min-width: 48px;
+      }
+      .track > div {
+        font-size: 12px;
+      }
+      .nav button {
+        min-height: 56px;
+      }
+      .field {
+        margin: 13px 0;
+      }
+      .field > span,
+      .label {
+        display: block;
+        font-weight: bold;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .field input,
+      .field select,
+      .entry {
+        font-family: 'DM Sans', sans-serif;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        background: var(--panel);
+        border-radius: 13px;
+        border: 1px solid var(--border);
+        color: var(--ink);
+        padding: 12px;
+        font-size: 16px;
+        min-height: 50px;
+      }
+      .field input:focus,
+      .field select:focus {
+        outline: 2px solid var(--active);
+      }
+      .field {
+        display: block;
+      }
+      .dark input,
+      .dark select {
+        color-scheme: dark;
+      }
+      .intro {
+        height: 176px;
+      }
+      .intro .now h1 {
+        font-size: 33px;
+        line-height: 1.05;
+        max-width: 195px;
+        margin: 12px 0;
+      }
+      .intro .art {
+        height: 100%;
+      }
+      .setup .sub {
+        margin-top: 19px;
+      }
+      .setup .cell {
+        padding: 7px 0;
+        min-height: 56px;
+      }
+      .setup input[type='time'] {
+        width: 160px;
+      }
+      .miniBox {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .miniBox .primary {
+        width: auto;
+      }
+      .setup .primary {
+        margin-top: 13px;
+      }
+      .setup .fine {
+        font-size: 13px;
+      }
+      .setup .field {
+        margin: 10px 0;
+      }
+      #app select {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      #app .headerCard {
+        border-radius: 16px;
+        background: var(--pale);
+        padding: 12px 14px;
+        margin-bottom: 16px;
+      }
+      #app .headerCard p {
+        font-size: 13px;
+        color: var(--ink);
+      }
+      #app .nav {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+
+      #app .foot .secondary {
+        padding: 0 6px;
+        font-size: 13px;
+      }
+      .foot .secondary svg {
+        width: 15px;
+      }
+      .reader .foot {
+        padding-top: 9px;
+        padding-bottom: 11px;
+      }
+      .scroll,
+      .pageFrame,
+      .sheet {
+        -webkit-overflow-scrolling: touch;
+      }
+      .progress span {
+        min-width: 0;
+      }
+      .dark .progress {
+        background: var(--border);
+      }
+      #banner {
+        z-index: 9;
+        position: absolute;
+        bottom: 96px;
+        left: 16px;
+        right: 16px;
+        text-align: center;
+        padding: 12px 15px;
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--panel);
+        box-shadow: var(--sh);
+        font-size: 14px;
+        pointer-events: none;
+      }
+      @media (max-width: 360px) {
+        #app .hero.intro .now h1 {
+          font-size: 28px;
+        }
+        #app .readCard h2 {
+          font-size: 23px;
+        }
+        #app .intro {
+          height: 169px;
+        }
+        #app .hero .brand {
+          font-size: 16px;
+        }
+        .readCard .book {
+          width: 57px;
+        }
+      }
+      @media (max-height: 480px) {
+        .intro {
+          display: none;
+        }
+        .bar {
+          min-height: 46px;
+          padding: 0 14px;
+        }
+        .meter {
+          margin: 0;
+          padding: 0;
+        }
+        .reader .foot .fine {
+          display: none;
+        }
+        .foot {
+          padding: 4px 15px;
+        }
+        .foot .primary {
+          min-height: 45px;
+        }
+        .nav button {
+          min-height: 46px;
+        }
+        .nav {
+          flex-direction: row;
+        }
+        .nav button span {
+          height: 24px;
+        }
+      }
+
+      #app {
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      p {
+        text-wrap: pretty;
+      }
+      #app .welcome {
+        height: auto;
+        min-height: 204px;
+        padding-bottom: 42px;
+      }
+      .welcome .hbell {
+        background: #08302e66;
+        color: #fff;
+        border: 1px solid #fff4;
+      }
+      .welcome .heroText {
+        display: block;
+        position: relative;
+        text-align: left;
+        margin: 9px 0 0;
+        font-weight: 400;
+      }
+      .welcome .heroText h1 {
+        font-size: clamp(32px, 9vw, 41px);
+        line-height: 1.04;
+        margin: 7px 0;
+        letter-spacing: -1px;
+      }
+      .welcome .heroText .eyebrow {
+        color: #fce0a6;
+        font-size: 11px;
+        letter-spacing: 1px;
+      }
+      .welcome .heroText .time {
+        font-size: 14px;
+        text-shadow: 0 1px 3px #07342f;
+      }
+      #app .homeBody .readCard {
+        margin-top: -29px;
+        padding: 14px 17px 5px;
+      }
+      #app .homeBody .readCard .book {
+        width: 68px;
+        height: 79px;
+      }
+      #app .homeBody .readCard .muted {
+        font-size: 13px;
+      }
+      .homeBody .readCard h2 {
+        margin: 5px 0;
+        font-size: 27px;
+      }
+      #app .homeBody .readCard button:not(.rung) {
+        margin-top: 13px;
+      }
+      .dailyTrack {
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .dailyTrack span {
+        color: var(--muted);
+      }
+      .rungs {
+        display: flex;
+        gap: 6px;
+      }
+      .rung {
+        font-size: 12px;
+        gap: 7px;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .rung i {
+        height: 5px;
+        width: 100%;
+        background: var(--border);
+        border-radius: 5px;
+      }
+      .rung.live {
+        color: var(--bronze);
+        font-weight: 700;
+      }
+      .rung.live i {
+        background: #d9ac5b;
+      }
+      .rung.filled i {
+        background: var(--active);
+      }
+      .rung.filled {
+        color: var(--active);
+        font-weight: bold;
+      }
+      .adTitle {
+        margin: 9px 0 3px;
+      }
+      .adTitle .link {
+        font-size: 13px;
+        gap: 0;
+      }
+      .adTitle svg {
+        width: 16px;
+      }
+      .sittings {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sitting {
+        display: block;
+        text-align: left;
+        border-radius: 20px;
+        padding: 13px 15px;
+        background: #f2e8cf;
+        color: #493719;
+        font-weight: 400;
+      }
+      .sitting.night {
+        background: #dee9eb;
+        color: #1e404b;
+      }
+      .sitting .mini {
+        width: 45px;
+        height: 45px;
+      }
+      .sitting h4 {
+        margin: 10px 0 4px;
+        font-size: 21px;
+      }
+      .sitting p {
+        font-size: 12px;
+      }
+      .sitting .i {
+        width: 18px;
+        height: 18px;
+      }
+      .dark .sitting {
+        background: #423b29;
+        color: #ffedc9;
+      }
+      .dark .sitting.night {
+        background: #23414b;
+        color: #e0f1f5;
+      }
+      .quick {
+        display: flex;
+        justify-content: space-between;
+        gap: 5px;
+        margin: 17px -5px 20px;
+      }
+      .quick button {
+        flex: 1;
+        flex-direction: column;
+        font-size: 12px;
+        gap: 6px;
+        font-weight: 400;
+      }
+      .quick .glyph {
+        border-radius: 50%;
+        height: 44px;
+        width: 44px;
+      }
+      .quick svg {
+        width: 22px;
+        height: 22px;
+      }
+      .timesList .cell {
+        font-weight: 400;
+        min-height: 60px;
+        padding: 10px 0;
+        font-size: 14px;
+      }
+      .timesList .spread {
+        padding: 4px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .prayed {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 1.5px solid var(--muted);
+        display: grid;
+        place-items: center;
+      }
+      .prayed.checked {
+        border-color: var(--base);
+        background: var(--base);
+        color: #fff;
+      }
+      .hasTimes .timesList {
+        position: relative;
+        margin-top: -30px;
+      }
+      .trackHint {
+        margin: 12px 3px 18px;
+      }
+      .prayerIntro {
+        margin-bottom: 16px;
+      }
+      .prayerIntro .mini {
+        float: right;
+        width: 56px;
+        height: 56px;
+        margin: 0 0 8px 10px;
+      }
+      .prayerIntro p {
+        margin: 8px 0 14px;
+      }
+      .summary .muted {
+        margin-top: 7px;
+      }
+      .setup summary {
+        padding: 12px 0;
+        min-height: 48px;
+        color: var(--active);
+        cursor: pointer;
+      }
+      .setup .sub {
+        margin: 20px 0 12px;
+      }
+      #gpsHelp {
+        margin: 8px 0 15px;
+      }
+      .setup #fixed > p {
+        margin-bottom: 10px;
+      }
+      .readerTools {
+        display: flex;
+        flex-shrink: 0;
+      }
+      .reader .bar {
+        gap: 3px;
+      }
+      .reader .bar h3 {
+        font-size: 17px;
+        text-align: left;
+      }
+      .reader .bar p {
+        text-align: left;
+      }
+      .translation p {
+        border-bottom: 1px solid var(--border);
+        padding: 14px 0;
+        line-height: 1.65;
+        font-size: 17px;
+      }
+      .translation b {
+        color: var(--bronze);
+        margin-right: 5px;
+      }
+      #app .nav {
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+      }
+      @media (max-width: 365px) {
+        .rung {
+          font-size: 11px;
+        }
+        .sittings {
+          gap: 9px;
+        }
+        .sitting {
+          padding: 12px;
+        }
+        .sitting p {
+          font-size: 11px;
+        }
+        .quick button {
+          font-size: 11px;
+        }
+        .reader .bar h3 {
+          font-size: 15px;
+        }
+        #app .homeBody .readCard {
+          padding: 13px 14px 3px;
+        }
+        .welcome .heroText .time {
+          font-size: 13px;
+        }
+        .reader .bar .fine {
+          font-size: 11px;
+        }
+        .reader .bar {
+          padding-right: 11px;
+          padding-left: 12px;
+        }
+        .setup input[type='time'] {
+          width: 132px;
+        }
+        .setup .cell {
+          gap: 6px;
+        }
+      }
+      @media (max-height: 740px) {
+        #app .welcome {
+          min-height: 178px;
+          padding-bottom: 34px;
+        }
+        .welcome .heroText {
+          margin: 3px 0 0;
+        }
+        .welcome .heroText h1 {
+          font-size: 29px;
+          margin: 5px 0;
+        }
+        .dailyTrack {
+          margin-top: 11px;
+        }
+        .sitting .mini {
+          width: 36px;
+          height: 36px;
+        }
+        .sitting h4 {
+          margin: 5px 0 2px;
+          font-size: 19px;
+        }
+        .adTitle {
+          margin: 5px 0 0;
+        }
+      }
+      #app .timesList > .spread {
+        min-height: 56px;
+      }
+      @media (max-width: 345px) {
+        #app .scd .scd-panel {
+          margin-inline: -13px;
+          padding-inline: 3px;
+        }
+        .rung {
+          min-width: 44px;
+        }
+        .rungs {
+          gap: 3px;
+        }
+        #app .sheet {
+          padding-inline: 14px;
+        }
+      }
+
+      #app .dhikr .arabic {
+        overflow-wrap: anywhere;
+      }
+      .reader .bar .fill {
+        min-width: 0;
+      }
+      #app .sitting h4,
+      #app .teaser h4 {
+        overflow-wrap: normal;
+      }
+      #app .welcome .heroText {
+        max-width: 75%;
+      }
+      @media (min-width: 520px) {
+        #app .hero {
+          min-height: 240px;
+          padding-top: 19px;
+        }
+        .welcome .heroText {
+          margin-top: 16px;
+        }
+      }
+      @media (max-height: 480px) {
+        .reader .bar h3 {
+          font-size: 15px;
+        }
+      }
+      #app button[data-act='tool:reset'] {
+        min-width: 48px;
+      }
+      #app .reader .bar {
+        min-height: 62px;
+      }
+      #app .sitting .resume {
+        font-weight: 700;
+      }
+      .weekTitle {
+        margin: 22px 0 13px;
+      }
+      .week {
+        display: flex;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .week .wday {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 0;
+        font-size: 13px;
+        min-width: 44px;
+      }
+      .wday small {
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .wday.wcur {
+        background: var(--pale);
+      }
+      .wday i {
+        display: flex;
+        align-items: flex-end;
+        width: 14px;
+        height: 50px;
+        background: var(--border);
+        border-radius: 7px;
+      }
+      .wday i:after {
+        content: '';
+        height: var(--height);
+        background: var(--active);
+        width: 100%;
+        border-radius: 7px;
+      }
+      @media (max-width: 352px) {
+        .week {
+          margin-inline: -12px;
+        }
+      }
+      @font-face {
+        font-display: swap;
+        font-family: Amiri;
+        src: url(amiri.ttf);
+      }
+      .amiri .arabic,
+      .amiri .ql-ar {
+        font-family: Amiri, 'Noto Naskh Arabic', serif;
+      }
+      .adTitle h3 {
+        font-size: 21px;
+      }
+      .adTitle .link {
+        min-width: 70px;
+      }
+      .outlined {
+        border: 1px solid var(--border);
+        color: var(--active);
+        background: var(--panel);
+      }
+      .dailyAd .head {
+        padding-left: 0;
+        padding-right: 0;
+      }
+      .adTabs {
+        background: var(--pale);
+        display: flex;
+        padding: 4px;
+        border-radius: 17px;
+        position: sticky;
+        top: 4px;
+        z-index: 1;
+      }
+      .adTabs button {
+        flex: 1;
+        gap: 7px;
+        color: var(--muted);
+        border-radius: 13px;
+        font-size: 14px;
+      }
+      .adTabs button[aria-pressed='true'] {
+        color: var(--ink);
+        background: var(--panel);
+        box-shadow: 0 2px 5px #0001;
+      }
+      .adTabs small {
+        font-size: 12px;
+        font-weight: 400;
+      }
+      .adTabs svg.i {
+        width: 20px;
+        height: 20px;
+      }
+      .adBanner {
+        background: linear-gradient(105deg, #f7edd1, #f4dfb4);
+        color: #453311;
+        padding: 18px;
+        border-radius: 22px;
+        margin-top: 16px;
+        border: 1px solid #dfc48b70;
+      }
+      .moonlit {
+        color: #f2f6f1;
+        background: linear-gradient(110deg, #173441, #315668);
+        border-color: #315668;
+      }
+      .adBanner .eyebrow {
+        color: #755320;
+        margin-bottom: 7px;
+      }
+      .adBanner h2 {
+        font-size: 25px;
+      }
+      .adBanner .mini {
+        width: 64px;
+        height: 64px;
+      }
+      .adBanner.moonlit .eyebrow {
+        color: #eac78d;
+      }
+      .adBanner.moonlit .primary {
+        background: #e1ede9;
+        color: #173e42;
+      }
+      .smallTrack {
+        border-radius: 8px;
+        overflow: hidden;
+        height: 4px;
+        background: #52391720;
+        margin-top: 11px;
+      }
+      .moonlit .smallTrack,
+      .dark .sitting .smallTrack {
+        background: #ffffff32;
+      }
+      .smallTrack i {
+        display: block;
+        height: 100%;
+        background: currentColor;
+        border-radius: 8px;
+      }
+      .adBanner .smallTrack {
+        margin: 12px 0 16px;
+        height: 5px;
+      }
+      .adBanner .smallTrack i {
+        background: #936831;
+      }
+      .moonlit .smallTrack i {
+        background: #f8dea7;
+      }
+      .sitting .smallTrack {
+        width: 100%;
+      }
+      .sitting.night .smallTrack {
+        background: #39697129;
+      }
+      .dark .sitting.night .smallTrack {
+        background: #ffffff32;
+      }
+      .dhikrRows .cell {
+        gap: 11px;
+        min-height: 69px;
+        padding: 12px 0;
+      }
+      .dhikrRows .cell .fine {
+        display: block;
+        margin-top: 2px;
+      }
+      .dhikrRows .cell strong {
+        font-size: 14.5px;
+        display: block;
+      }
+      .dhikrRows .cell small {
+        font-size: 12px;
+        color: var(--active);
+        font-weight: bold;
+      }
+      .dhikrRows .cell > .i {
+        height: 16px;
+        width: 16px;
+        color: var(--muted);
+      }
+      .adNumber {
+        border: 1px solid var(--border);
+        color: var(--active);
+        background: var(--paper);
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+        font-weight: bold;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .adNumber.filled {
+        background: var(--base);
+        border-color: var(--base);
+        color: white;
+      }
+      .sheet #adSearch {
+        width: 100%;
+        font-size: 16px;
+        margin: 12px 0 6px;
+        text-align: left;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      .emptyAd {
+        padding: 18px 0;
+      }
+      .adStrip {
+        height: 6px;
+        display: flex;
+        gap: 3px;
+        margin: 3px 0 17px;
+      }
+      .adStrip i {
+        flex: 1;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 4px;
+        background: var(--border);
+      }
+      .adStrip b {
+        display: block;
+        background: var(--active);
+        height: 100%;
+      }
+      .adStrip i.here {
+        background: #e8c282;
+      }
+      #reading {
+        padding-bottom: 10px;
+      }
+      .dhikr {
+        padding: 22px 18px 6px;
+      }
+      .dhikr h2 {
+        font-size: clamp(23px, 6vw, 28px);
+        margin-top: 6px;
+      }
+      .dhikr .arabic {
+        line-height: 1.98;
+        letter-spacing: 0;
+        word-spacing: 0.025em;
+        margin: 15px 0 21px;
+      }
+      .duaBody {
+        margin-top: 14px;
+      }
+      .duaBody .arabic + .arabic {
+        border-top: 1px solid var(--border);
+        padding-top: 18px;
+      }
+      .setGuide {
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .adDetails {
+        text-align: left;
+      }
+      .duaMore {
+        border-top: 1px solid var(--border);
+      }
+      .duaMore summary {
+        font-size: 15px;
+        list-style: none;
+        cursor: pointer;
+        font-weight: bold;
+        color: var(--active);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 54px;
+      }
+      .duaMore summary::-webkit-details-marker {
+        display: none;
+      }
+      .duaMore p {
+        white-space: pre-line;
+        font-size: 16px;
+        line-height: 1.7;
+        padding-bottom: 16px;
+        overflow-wrap: anywhere;
+      }
+      .duaMore:last-child p {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .duaMore[open] svg {
+        transform: rotate(90deg);
+      }
+      .duaMore svg.i {
+        width: 18px;
+      }
+      .adChoice {
+        margin: 15px 0 0;
+      }
+      .adCount {
+        flex: 1;
+        padding: 0 9px;
+        min-height: 57px;
+        font-size: 16px;
+        border-radius: 19px;
+        user-select: none;
+      }
+      .adCount svg.i {
+        width: 23px;
+        height: 23px;
+      }
+      .adFoot {
+        flex-shrink: 0;
+        padding-top: 1px;
+        padding-bottom: max(13px, env(safe-area-inset-bottom));
+      }
+      .adStep {
+        margin-bottom: 4px;
+      }
+      .adStep .link {
+        gap: 5px;
+        font-size: 14px;
+      }
+      .adStep svg.i {
+        width: 18px;
+      }
+      .adRing {
+        background: conic-gradient(var(--active) var(--percent), var(--pale) 0);
+        padding: 4px;
+        height: 64px;
+        width: 64px;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        isolation: isolate;
+        border-radius: 50%;
+      }
+      .adRing:after {
+        content: '';
+        background: var(--panel);
+        border-radius: 50%;
+        position: absolute;
+        inset: 4px;
+        z-index: -1;
+      }
+      .adRing strong {
+        font-size: 21px;
+        line-height: 1.06;
+      }
+      .adRing small {
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+      .foot .undo {
+        flex-direction: column;
+        gap: 3px;
+        height: 56px;
+        min-width: 50px;
+        border-radius: 15px;
+        background: transparent;
+      }
+      .foot .undo small {
+        font-size: 12px;
+      }
+      .sheet .secondary {
+        margin-top: 8px;
+      }
+      @media (max-width: 350px) {
+        .adTabs button {
+          font-size: 13px;
+          gap: 5px;
+        }
+        .adBanner .mini {
+          width: 44px;
+          height: 44px;
+        }
+        .adBanner h2 {
+          font-size: 22px;
+        }
+        .adCount {
+          font-size: 14px;
+          gap: 5px;
+        }
+        .dhikr {
+          padding: 16px 13px 5px;
+        }
+        .dhikrRows .cell {
+          gap: 7px;
+        }
+        .adBanner {
+          padding: 14px;
+        }
+      }
+      @media (max-height: 650px) {
+        .adFoot {
+          padding-bottom: 6px;
+        }
+        .adRing {
+          width: 55px;
+          height: 55px;
+        }
+        .adStep {
+          margin: 0;
+        }
+        .adStep .link {
+          min-height: 44px;
+        }
+        .adCount {
+          min-height: 48px;
+        }
+      }
+      @media (max-height: 480px) {
+        .adStep {
+          display: none;
+        }
+        .adFoot {
+          padding-block: 4px;
+        }
+        .adRing {
+          height: 51px;
+          width: 51px;
+        }
+        .adRing strong {
+          font-size: 18px;
+        }
+        .bar {
+          padding-block: 0;
+          min-height: 52px;
+        }
+        .adStrip {
+          margin-bottom: 10px;
+        }
+      }
+      .freeHead {
+        margin: 11px 0 8px;
+      }
+      .freeHead .fine {
+        margin: -2px 0 6px;
+        font-size: 13px;
+      }
+      .freeHead .link {
+        gap: 6px;
+      }
+      .freeHead .link svg {
+        height: 17px;
+        width: 17px;
+      }
+      .freeRecent {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        padding: 10px 14px;
+        margin: 5px 0;
+        background: var(--panel);
+      }
+      .freeRecent .fine {
+        margin: 2px 0 0;
+        display: block;
+        font-weight: 400;
+      }
+      .freeRecent .i {
+        width: 18px;
+        height: 18px;
+      }
+      .reader .bar h3 {
+        font-size: 17px;
+        overflow-wrap: normal;
+        line-height: 1.25;
+        text-wrap: wrap;
+      }
+      .reader .bar {
+        padding-block: 6px;
+        min-height: 64px;
+      }
+      .reader .foot .fine {
+        margin-bottom: 8px;
+      }
+      .readerTools .icon {
+        width: 45px;
+        min-width: 45px;
+        min-height: 46px;
+      }
+      .foot .inMain {
+        min-height: 44px;
+        font-size: 13px;
+        padding: 5px 9px;
+        margin-top: 2px;
+      }
+      .foot:has(.inMain) {
+        padding-bottom: 4px;
+      }
+      #bookDetails .panel {
+        margin-top: 15px;
+      }
+      .sheet #bookDetails .primary {
+        margin-top: 14px;
+      }
+      .reader .freeNav .secondary {
+        font-weight: 700;
+      }
+      .reader .freeNav .secondary[data-act='leave'] {
+        flex: 0.74;
+      }
+      .textPage {
+        margin: 8px var(--unit) 20px;
+      }
+      .textPage h3 {
+        border: 1px solid var(--border);
+        padding: 14px 12px;
+        margin-top: 13px;
+        background: var(--pale);
+        color: var(--active);
+        text-align: center;
+        border-radius: 15px;
+      }
+      .verseBlock {
+        border-bottom: 1px solid var(--border);
+        padding: 7px 3px 18px;
+      }
+      .verseBlock strong {
+        background: var(--pale);
+        color: var(--active);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+      .verseBlock .arabic,
+      .ql-note p.arabic {
+        margin: 10px 0;
+        text-align: right;
+        line-height: 1.95;
+      }
+      .verseBlock .link {
+        font-size: 13px;
+        gap: 5px;
+      }
+      .verseBlock .link svg.i {
+        width: 16px;
+        height: 16px;
+      }
+      .verseBlock .enVerse {
+        font-size: 17px;
+        line-height: 1.65;
+        margin: 8px 0 0;
+      }
+      .verseBlock .tafsir,
+      .translation p.tafsir {
+        color: var(--muted);
+        font-size: 23px;
+        line-height: 1.95;
+        text-align: right;
+        margin-bottom: 0;
+      }
+      .printHint {
+        width: 100%;
+        font-size: 14px;
+        background: var(--pale);
+      }
+      .textPage .arabic,
+      .ql-note .arabic {
+        overflow-wrap: anywhere;
+      }
+      .ql-note p.arabic {
+        font-size: 25px;
+      }
+      .ql .panel .cell .fine {
+        overflow-wrap: anywhere;
+      }
+      #app .nav button {
+        min-width: 0;
+      }
+      #app .complete .link svg {
+        width: 17px;
+      }
+      #app .complete {
+        margin-top: 9vh;
+      }
+      @media (max-width: 365px) {
+        .reader .bar h3 {
+          font-size: 15px;
+        }
+        .reader .bar .fine {
+          font-size: 11px;
+        }
+        .readerTools .icon {
+          width: 44px;
+          min-width: 44px;
+        }
+        .reader .bar {
+          padding-inline: 13px;
+        }
+        .reader .freeNav .secondary {
+          gap: 3px;
+        }
+        .reader .bar .fill {
+          min-width: 0;
+        }
+        .reader .bar h3 {
+          overflow-wrap: anywhere;
+        }
+      }
+      @media (max-height: 515px) {
+        .reader .bar {
+          padding-block: 1px;
+          min-height: 50px;
+        }
+        .reader .foot {
+          padding-block: 4px;
+        }
+        .reader .foot .inMain {
+          display: none;
+        }
+        .reader .foot .primary,
+        .reader .foot .secondary {
+          min-height: 44px;
+        }
+      }
+      @media (min-width: 681px) and (max-height: 600px) {
+        #app {
+          max-width: none;
+        }
+      }
+      .plusNote {
+        margin: 10px 3px;
+      }
+      .audioPanel {
+        background: var(--pale);
+        padding: 8px 15px;
+        border-radius: 17px;
+        margin-block: 14px;
+      }
+      .audioPanel #seek {
+        width: 100%;
+        flex: 1;
+        min-width: 0;
+        accent-color: var(--active);
+        padding: 0;
+      }
+      #floatingAudio {
+        position: absolute;
+        right: 12px;
+        bottom: 86px;
+        z-index: 3;
+      }
+      #floatingAudio .pill {
+        color: #fafcf6;
+        background: #0e5548;
+        padding: 8px 16px;
+        border: 1px solid #487567;
+        border-radius: 32px;
+        box-shadow: 0 4px 20px #001c1533;
+        font-size: 13px;
+      }
+      #floatingAudio svg.i {
+        width: 16px;
+        height: 16px;
+      }
+      #app:has(.reader) #floatingAudio,
+      #app:has(.adFoot) #floatingAudio {
+        bottom: auto;
+        top: 65px;
+      }
+      #floatingAudio:empty {
+        display: none;
+      }
+      #app .audioPanel button {
+        background: var(--panel);
+      }
+
+      #app #extraTime {
+        width: 100%;
+        font-size: 19px;
+      }
+      #app .otherTime {
+        font-variant-numeric: tabular-nums;
+      }
+      #app .adFoot .undo {
+        width: 48px;
+      }
+      @media (max-width: 345px) {
+        #app .dailyAd .adTabs button {
+          gap: 3px;
+        }
+        #app .dailyAd .adTabs svg.i {
+          width: 17px;
+          height: 17px;
+        }
+      }
+      .verseHit .arabic {
+        font-size: 23px;
+        text-align: right;
+        margin: 5px 0;
+        line-height: 1.85;
+      }
+      .verseHit .enVerse {
+        font-size: 15px;
+        margin-top: 5px;
+        color: var(--muted);
+      }
+      .scanText,
+      .searchTerm,
+      #verseResults p {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .scanText {
+        justify-content: flex-start;
+        text-align: left;
+        width: 100%;
+      }
+
+      /* The image, including its original paper, stays unchanged in both themes. */
+      #app .pageFrame {
+        display: block;
+        position: relative;
+        background: #fff;
+        touch-action: none;
+        overflow: auto;
+        user-select: none;
+        -webkit-user-select: none;
+        scrollbar-width: none;
+        overflow-anchor: none;
+      }
+      .pageFrame::-webkit-scrollbar {
+        display: none;
+      }
+      #app .printStage {
+        position: relative;
+        min-width: 100%;
+        min-height: 100%;
+        margin: 0 auto;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+      #app .printStage img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        user-select: none;
+        pointer-events: auto;
+        -webkit-user-drag: none;
+        cursor: zoom-in;
+      }
+      #app .focused .printStage img {
+        cursor: zoom-out;
+      }
+      #app .reader .bar {
+        padding: 5px 15px;
+        min-height: 56px;
+        flex-shrink: 0;
+      }
+      .reader .bar h3 {
+        font-size: 19px;
+      }
+      .reader .bar .fine {
+        font-size: 12px;
+      }
+      .reader .foot {
+        padding: 0 var(--unit) 8px;
+      }
+      .reader .foot .fine {
+        margin: 8px 0;
+      }
+      .reader .foot .freeNav {
+        gap: 6px;
+      }
+      .reader .foot .lensBar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3px;
+        margin: 0 -7px 5px;
+      }
+      .lensBar .lensSteps {
+        display: flex;
+        align-items: center;
+      }
+      .lensBar .icon,
+      .lensAction {
+        color: var(--active);
+        margin: 0;
+        background: none;
+        min-height: 46px;
+        min-width: 44px;
+      }
+      #app .lensBar .icon {
+        background: none;
+        width: 44px;
+      }
+      .lensAction {
+        font-size: 14px;
+        gap: 6px;
+        padding-inline: 6px;
+        border-radius: 12px;
+      }
+      .lensAction svg.i,
+      .lensSteps svg.i {
+        width: 19px;
+        height: 19px;
+      }
+      #scaleValue {
+        min-width: 46px;
+        text-align: center;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: bold;
+      }
+      .reader .foot .printMeta {
+        padding: 6px 0 8px;
+        margin: 0;
+        font-size: 13px;
+      }
+      .reader .foot .inMain {
+        margin-top: 0;
+      }
+      .focused > .bar,
+      .focused .foot > :not(.lensBar),
+      #app:has(.focused) #floatingAudio {
+        display: none;
+      }
+      #app .focused .foot {
+        padding-block: 0;
+      }
+      #app .focused .lensBar {
+        margin-block: 0;
+      }
+      #app .fitChoice .fine {
+        display: block;
+      }
+      .reader .bar .center {
+        min-width: 0;
+      }
+      .reader .foot .primary,
+      .reader .foot .secondary {
+        min-height: 48px;
+      }
+      @media (max-width: 350px) {
+        .lensAction {
+          font-size: 13px;
+          padding-inline: 3px;
+          gap: 4px;
+        }
+        .lensAction svg.i {
+          width: 16px;
+          height: 16px;
+        }
+        #app .reader .bar {
+          padding-inline: 11px;
+        }
+        .reader .bar .fine {
+          font-size: 12px;
+        }
+        .reader .foot .freeNav .secondary {
+          min-width: 0;
+          font-size: 13px;
+        }
+      }
+      @media (max-height: 620px) and (min-width: 540px) {
+        #app .reader:not(.focused) .foot {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 3px 12px;
+          align-items: center;
+          padding: 2px 12px;
+        }
+        .reader .foot .lensBar {
+          min-width: 298px;
+          margin: 0;
+          flex: 1;
+        }
+        .reader .foot .primary,
+        .reader .foot .freeNav {
+          flex: 1;
+          min-width: 210px;
+        }
+        .reader .foot .fine,
+        .reader .foot .inMain {
+          flex: 1 1 auto;
+        }
+        #app .reader .foot .inMain {
+          display: inline-flex;
+        }
+      }
+      @media (max-height: 620px) and (max-width: 539px) {
+        #app .reader .foot .inMain {
+          display: inline-flex;
+        }
+        .reader .foot .printMeta {
+          font-size: 12px;
+          padding-block: 0 3px;
+        }
+      }
+
+      /* Remembrance and Arabic reading. Each count remains a separate action. */
+      #app {
+        --arabic-face: 'Noto Naskh Arabic', serif;
+        --arabic-size: 30px;
+      }
+      #app.amiri {
+        --arabic-face: Amiri, 'Noto Naskh Arabic', serif;
+      }
+      #app .arabic,
+      #app .ql-ar,
+      #app .ctPhrase [lang='ar'] {
+        font-family: var(--arabic-face);
+        font-synthesis: none;
+        letter-spacing: normal;
+      }
+      #app .tafsir,
+      #app .ql-note p.arabic {
+        font-size: max(22px, calc(var(--arabic-size) * 0.81));
+      }
+      #app .ctPhrase [lang='ar'] {
+        font-size: var(--arabic-size);
+        line-height: 1.9;
+      }
+      #app .typeButton {
+        font:
+          21px Fraunces,
+          Georgia,
+          serif;
+        color: var(--active);
+      }
+      .remembrance {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+      }
+      .remembrance .bar {
+        gap: 6px;
+        min-height: 60px;
+        padding: 6px var(--unit);
+        background: var(--panel);
+      }
+      .remembrance .bar .fill {
+        text-align: left;
+        padding-left: 4px;
+      }
+      .remembrance .bar .fine {
+        font-size: 13px;
+      }
+      .adTools {
+        display: flex;
+        align-items: center;
+      }
+      .adTools .i {
+        width: 19px;
+        height: 19px;
+      }
+      .remembrance .adStrip {
+        height: 4px;
+        gap: 2px;
+        margin: 0;
+        background: var(--paper);
+        flex-shrink: 0;
+      }
+      .remembrance .adStrip i {
+        border-radius: 0;
+      }
+      .remembrance .adStrip .here {
+        background: #cf983c;
+      }
+      #app .remembrance #reading {
+        padding: 0;
+        scroll-padding-block: 22px;
+      }
+      #app .dhikr {
+        padding: 22px var(--unit) 15px;
+        max-width: 720px;
+        margin: auto;
+      }
+      .reciteLabel {
+        color: var(--bronze);
+        font-size: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        font-weight: bold;
+      }
+      .reciteLabel svg.i {
+        height: 20px;
+        width: 20px;
+      }
+      .dhikr h2 {
+        font-size: clamp(25px, 6.8vw, 31px);
+        margin: 6px 0 0;
+      }
+      .dhikr .duaBody {
+        margin: 18px 0 20px;
+      }
+      #app .dhikr .arabic {
+        font-size: var(--arabic-size);
+        line-height: 1.98;
+        letter-spacing: normal;
+        word-spacing: normal;
+        margin: 0;
+        overflow-wrap: break-word;
+        text-wrap: pretty;
+        white-space: pre-line;
+      }
+      #app .dhikr .arabic.longText {
+        text-align: right;
+      }
+      #app .dhikr .arabic.shortText {
+        text-align: center;
+        text-wrap: balance;
+      }
+      #app .dhikr .shortText:only-child {
+        margin: 5vh 0;
+      }
+      #app .dhikr .duaMore {
+        border-color: var(--border);
+      }
+      .dhikr .copyDua {
+        margin-top: 10px;
+      }
+      .qulLabel {
+        margin: 19px 0 5px;
+        color: var(--bronze);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 13px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+      .qulLabel:before,
+      .qulLabel:after {
+        content: '';
+        height: 1px;
+        background: var(--border);
+        flex: 1;
+      }
+      .adFoot {
+        padding: 0 var(--unit) max(10px, env(safe-area-inset-bottom));
+      }
+      .adFoot .counterRow {
+        gap: 12px;
+      }
+      .adRing {
+        height: 62px;
+        width: 62px;
+        flex-shrink: 0;
+      }
+      .adRing strong {
+        font-size: 22px;
+      }
+      .adRing small {
+        font-size: 12px;
+      }
+      #app .adCount {
+        min-height: 57px;
+        font-size: 16px;
+        border-radius: 17px;
+        padding: 4px 7px;
+      }
+      #app .adCount[data-act='finishdhikr'] {
+        background: var(--pale);
+        color: var(--active);
+      }
+      #app .adFoot .undo {
+        width: 48px;
+        min-width: 48px;
+        background: transparent;
+      }
+      #app .adFoot .undo:disabled {
+        opacity: 0.55;
+      }
+      .quiet .copyDua,
+      .quiet .adDetails {
+        display: none;
+      }
+      .quiet .dhikrTitle h2 {
+        font-size: 20px;
+      }
+      .quiet .dhikrTitle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-flow: row-reverse wrap;
+        gap: 5px;
+        text-align: left;
+      }
+      .quiet .dhikrTitle .reciteLabel {
+        font-size: 13px;
+      }
+      #app .quiet .dhikr {
+        padding-top: 12px;
+      }
+      #app .quiet .duaBody {
+        margin-top: 9px;
+      }
+      .quiet .adTools button:first-child {
+        background: var(--pale);
+        color: var(--active);
+      }
+      .adTabs {
+        background: var(--pale);
+        padding: 4px;
+        top: 0;
+      }
+      .dailyAd .head {
+        padding-bottom: 14px;
+      }
+      .dailyAd .adBanner {
+        padding: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #f6ebd1;
+        color: #493416;
+        border: 0;
+      }
+      .dailyAd .adBanner.moonlit {
+        background: #263e50;
+        color: #f8f6e8;
+      }
+      .adBanner .adHeader {
+        position: relative;
+        min-height: 120px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+      }
+      .adBanner .adBlurb {
+        position: relative;
+        width: 68%;
+        padding: 20px 0 18px 18px;
+      }
+      .adBanner .adHeader h2 {
+        font-size: 25px;
+      }
+      .adBanner .adTotal {
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .adBanner .horizon {
+        position: absolute;
+        right: -1px;
+        bottom: -1px;
+        width: 38%;
+        max-height: 100%;
+      }
+      .adBanner .smallTrack {
+        height: 4px;
+        border-radius: 0;
+        margin: 0;
+      }
+      .adBanner .primary,
+      .adBanner.moonlit .primary {
+        margin: 0;
+        border-radius: 0;
+        color: #fffcf1;
+        background: var(--base);
+      }
+      .adBanner.moonlit .primary {
+        background: #163647;
+        color: #fbf9ec;
+      }
+      .dailyAd .adTitle {
+        margin: 14px 0 4px;
+      }
+      .dailyAd .adTitle .link {
+        gap: 6px;
+        font-size: 14px;
+      }
+      .dailyAd .adTitle .i {
+        width: 18px;
+      }
+      .dailyAd .dhikrRows .cell {
+        gap: 12px;
+        padding: 13px 1px;
+        min-height: 71px;
+      }
+      .dailyAd .dhikrRows .cell .fine {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+      }
+      .dhikrRows .cell .fill {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .dhikrRows .cell strong {
+        font-size: 16px;
+      }
+      .dhikrRows .cell small {
+        font-weight: bold;
+        color: var(--active);
+        font-size: 13px;
+      }
+      .dhikrRows .adNumber:not(.filled) {
+        background: var(--pale);
+        border: 0;
+        border-radius: 13px;
+        height: 38px;
+        width: 38px;
+      }
+      .dhikrRows .adNumber.filled svg.i {
+        width: 18px;
+      }
+      .typeHeading {
+        margin: 18px 0 12px;
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .typeHeading span {
+        color: var(--bronze);
+        font-weight: bold;
+      }
+      .typeSizes {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        justify-content: space-between;
+      }
+      .typeSizes button {
+        flex: 1;
+        min-width: 44px;
+        padding: 0 5px;
+      }
+      #app .typeSizes button.on {
+        background: var(--base);
+        color: #fff;
+      }
+      .fonts {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .fontChoice {
+        display: block;
+        border: 1.5px solid var(--border);
+        padding: 10px 14px;
+        border-radius: 17px;
+        background: var(--panel);
+        width: 100%;
+        text-align: left;
+      }
+      #app .fontChoice .arabic {
+        display: block;
+        font-size: var(--arabic-size);
+        font-weight: 400;
+        line-height: 1.86;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        margin: 4px 0 0;
+      }
+      #app .fontChoice .showAmiri {
+        font-family: Amiri, 'Noto Naskh Arabic', serif;
+      }
+      #app .fontChoice .showNaskh {
+        font-family: 'Noto Naskh Arabic', serif;
+      }
+      .fontChoice[aria-pressed='true'] {
+        border-color: var(--active);
+        background: var(--pale);
+      }
+      .typeDone {
+        position: sticky;
+        bottom: -1px;
+        background: var(--paper);
+        padding: 9px 0;
+      }
+      .sheet:has(.typeDone) {
+        padding-bottom: 8px;
+      }
+      #app .readingList .cell {
+        gap: 10px;
+        min-height: 61px;
+      }
+      #app .readingList .cell .glyph {
+        width: 32px;
+        height: 32px;
+      }
+      #app .readingList .cell svg {
+        width: 19px;
+      }
+      #app .readingList .cell strong {
+        font-size: 14px;
+      }
+      @media (max-width: 360px) {
+        .remembrance .bar {
+          padding: 4px 14px;
+        }
+        .remembrance .bar .fill {
+          padding-left: 0;
+        }
+        .remembrance .bar h3 {
+          font-size: 17px;
+        }
+        .adTools .icon {
+          min-width: 44px;
+          width: 44px;
+        }
+        .adFoot .counterRow {
+          gap: 6px;
+        }
+        .adRing {
+          height: 54px;
+          width: 54px;
+        }
+        #app .adCount {
+          font-size: 14px;
+        }
+        .typeSizes {
+          gap: 3px;
+        }
+        .typeSizes .icon {
+          width: 44px;
+        }
+        .adBanner .adBlurb {
+          padding-left: 14px;
+        }
+        .adBanner .adHeader h2 {
+          font-size: 22px;
+        }
+        .dailyAd .dhikrRows .cell {
+          gap: 8px;
+        }
+      }
+      @media (max-height: 515px) {
+        .adStep {
+          display: flex;
+        }
+        #app .remembrance .bar {
+          min-height: 48px;
+          padding-block: 1px;
+        }
+        #app .adFoot {
+          padding-block: 2px;
+        }
+        #app .adFoot .adCount {
+          min-height: 46px;
+        }
+        #app .adFoot .undo {
+          height: 46px;
+        }
+        #app .adFoot .adRing {
+          height: 48px;
+          width: 48px;
+        }
+        .typeDone {
+          position: static;
+        }
+      }
+      @media (max-height: 515px) and (min-width: 660px) {
+        #app .adFoot {
+          display: flex;
+          align-items: center;
+          gap: 22px;
+        }
+        .adFoot .adStep,
+        .counterRow {
+          flex: 1;
+        }
+      }
+
+      /* Daily overview */
+      #app .welcome {
+        min-height: 206px;
+        padding-top: 9px;
+        padding-bottom: 49px;
+      }
+      .welcome .brand {
+        font-size: 20px;
+        letter-spacing: -0.45px;
+        line-height: 1.25;
+      }
+      .welcome .brand svg {
+        flex-shrink: 0;
+      }
+      .welcome .top {
+        gap: 6px;
+      }
+      .skyTools {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      #app .skyTools .hbell {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        min-width: 44px;
+        background: #0a332fb3;
+        border: 1px solid #fff4;
+      }
+      .skyTools .i {
+        height: 21px;
+        width: 21px;
+      }
+      #app .welcome .heroText {
+        max-width: 78%;
+        margin: 13px 0 0;
+        padding: 0;
+      }
+      #app .welcome .heroText .eyebrow {
+        display: block;
+        max-width: 215px;
+        line-height: 1.4;
+        letter-spacing: 1.22px;
+        font-size: 11px;
+      }
+      #app .welcome .heroText h1 {
+        font-size: clamp(34px, 9.5vw, 43px);
+        margin: 5px 0 7px;
+        line-height: 1.04;
+        letter-spacing: -1px;
+      }
+      #app .welcome .heroText .time {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        font-size: 15px;
+        line-height: 1.35;
+      }
+      .timeTo {
+        padding-left: 10px;
+        border-left: 1px solid #ffffff70;
+      }
+      #app .welcome .heroText .time strong {
+        font-weight: 700;
+      }
+      #app .homeBody .readCard {
+        margin-top: -30px;
+        padding: 13px 17px 11px;
+        overflow: hidden;
+      }
+      #app .homeBody .readCard h2 {
+        font-size: clamp(26px, 7.3vw, 34px);
+        letter-spacing: -0.65px;
+        margin: 4px 0;
+      }
+      #app .homeBody .readCard .eyebrow {
+        font-size: 11px;
+        letter-spacing: 1.28px;
+      }
+      #app .homeBody .readCard .muted {
+        font-size: 14px;
+      }
+      #app .homeBody .readCard .primary {
+        margin: 12px 0 0;
+        gap: 10px;
+        min-height: 50px;
+      }
+      #app .homeBody .readCard .primary .i:last-child {
+        width: 18px;
+        margin-left: auto;
+      }
+      .jacket {
+        width: 90px;
+        height: 80px;
+        position: relative;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        isolation: isolate;
+      }
+      .jacket .halo {
+        position: absolute;
+        width: 104px;
+        height: 104px;
+        top: -12px;
+        right: -7px;
+        color: var(--bronze);
+        opacity: 0.16;
+        z-index: -1;
+      }
+      #app .homeBody .jacket .book {
+        margin: 0;
+        width: 76px;
+        height: 85px;
+      }
+      .dailyTrack {
+        margin-top: 13px;
+      }
+      .dailyTrack > .spread {
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      #app .rungs {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 3px;
+      }
+      #app .rung {
+        position: relative;
+        padding: 0;
+        gap: 4px;
+        min-height: 52px;
+        min-width: 46px;
+        margin: 0;
+        font-size: 12px;
+        background: transparent;
+        flex: 1;
+        justify-content: flex-start;
+      }
+      .prayerStop {
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        background: var(--paper);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        z-index: 1;
+      }
+      .rung:not(:last-child):after {
+        content: '';
+        position: absolute;
+        height: 1px;
+        background: var(--border);
+        top: 16px;
+        left: calc(50% + 16px);
+        width: calc(100% - 29px);
+      }
+      .prayerStop svg.i {
+        height: 18px;
+        width: 18px;
+      }
+      .rung.live .prayerStop {
+        background: #f9e5b9;
+        color: #704618;
+        border: 1px solid #c69f57;
+      }
+      .rung.filled .prayerStop {
+        background: var(--base);
+        color: #fff;
+        border-color: var(--base);
+      }
+      .rung.filled .i {
+        stroke-width: 2.5;
+      }
+      .homeBody .adTitle {
+        margin: 10px 0 5px;
+      }
+      .homeBody .adTitle h3 {
+        font-size: 24px;
+        letter-spacing: -0.6px;
+      }
+      .homeBody .adTitle .link {
+        font-size: 14px;
+        gap: 4px;
+      }
+      #app .sittings {
+        gap: 12px;
+      }
+      #app .sitting {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 126px;
+        padding: 15px 14px 13px;
+        text-align: left;
+        display: block;
+        color: #453315;
+        background: #f6ebd1;
+        border-radius: 19px;
+      }
+      #app .sitting.night {
+        background: #263e50;
+        color: #fffbed;
+      }
+      .sitting .horizon {
+        width: 61%;
+        max-width: 116px;
+        max-height: 68%;
+        position: absolute;
+        right: -4px;
+        bottom: 0;
+        z-index: -1;
+      }
+      .sittingBody {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .sittingHeading {
+        font:
+          23px/1.16 Fraunces,
+          Georgia,
+          serif;
+        letter-spacing: -0.5px;
+      }
+      .sittingInfo {
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .sitLink {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 25px 0 2px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+      .sitLink svg.i {
+        width: 15px;
+        height: 15px;
+        stroke-width: 2;
+      }
+      #app .sitting .smallTrack {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-radius: 0;
+        height: 4px;
+        margin: 0;
+        background: transparent;
+      }
+      #app .sitting .smallTrack i {
+        background: #a16b27;
+      }
+      #app .sitting.night .smallTrack i {
+        background: #e4bc7a;
+      }
+      .homeExtras {
+        margin-top: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .homeExtras .cell {
+        padding: 10px 0;
+      }
+      .homeExtras .cell .fine {
+        font-size: 13px;
+      }
+      .quick button {
+        font-size: 13px;
+        color: var(--active);
+        font-weight: bold;
+        min-width: 44px;
+      }
+      .quick .glyph {
+        width: 48px;
+        height: 48px;
+      }
+      .quick {
+        margin: 18px -4px;
+      }
+      #app .nav {
+        padding-top: 4px;
+        padding-bottom: max(5px, env(safe-area-inset-bottom));
+      }
+      #app .nav button {
+        font-size: 12px;
+        gap: 2px;
+        min-height: 54px;
+        position: relative;
+      }
+      #app .nav button span {
+        border-radius: 14px;
+        height: 31px;
+        width: 49px;
+      }
+      #app .nav button[aria-current] span {
+        background: var(--base);
+        color: #fffdf3;
+      }
+      #app .nav button[aria-current] {
+        color: var(--active);
+      }
+      .nav .i {
+        width: 22px;
+        height: 22px;
+      }
+      #app .nav [aria-current] .i {
+        stroke-width: 1.9;
+      }
+      #app .preferences .list .fine {
+        font-size: 13px;
+      }
+      #app .preferences .list .cell {
+        padding-block: 13px;
+        min-height: 70px;
+      }
+      #app .preferences .list .cell strong {
+        font-size: 16px;
+      }
+      #app .preferences > .link {
+        margin-top: 16px;
+      }
+      #app .cell .fine {
+        overflow-wrap: anywhere;
+      }
+      #app .switch {
+        flex-shrink: 0;
+      }
+      #app .panel {
+        box-shadow: 0 2px 8px #142c2706;
+      }
+      #app .panel.readCard {
+        box-shadow: var(--sh);
+      }
+      #app button:focus-visible,
+      #app summary:focus-visible,
+      #app [tabindex]:focus-visible {
+        outline: 3px solid var(--bronze);
+        outline-offset: -3px;
+      }
+      #app .primary:focus-visible,
+      #app .hero button:focus-visible {
+        outline-color: #ffdda6;
+      }
+      @media (max-width: 374px) {
+        #app .welcome .brand {
+          font-size: 17px;
+          gap: 6px;
+        }
+        #app .welcome .brand svg {
+          width: 25px;
+          height: 25px;
+        }
+        #app .homeBody .readCard {
+          padding: 12px 14px 9px;
+        }
+        #app .homeBody .readCard .muted {
+          font-size: 13px;
+        }
+        #app .homeBody .readCard .primary {
+          margin-top: 9px;
+        }
+        #app .sittings {
+          gap: 9px;
+        }
+        #app .sitting {
+          padding: 12px;
+          min-height: 116px;
+        }
+        .sittingHeading {
+          font-size: 21px;
+        }
+        .sitting .horizon {
+          width: 58%;
+        }
+        .sitLink {
+          margin-top: 21px;
+        }
+        .quick button {
+          font-size: 12px;
+        }
+        .jacket {
+          width: 74px;
+        }
+      }
+      @media (max-height: 740px) {
+        #app .welcome {
+          min-height: 177px;
+          padding: 7px var(--unit) 40px;
+        }
+        #app .welcome .heroText {
+          margin: 5px 0 0;
+        }
+        #app .welcome .heroText h1 {
+          font-size: 31px;
+          margin: 4px 0;
+        }
+        .homeBody .adTitle {
+          margin: 5px 0 2px;
+        }
+        #app .homeBody .readCard {
+          padding-block: 10px 8px;
+        }
+        #app .homeBody .jacket .book,
+        .jacket {
+          height: 70px;
+        }
+        #app .dailyTrack {
+          margin-top: 9px;
+        }
+        #app .sitting {
+          min-height: 112px;
+        }
+        .sitLink {
+          margin-top: 19px;
+        }
+      }
+      @media (max-width: 340px) {
+        #app .rungs {
+          gap: 1px;
+        }
+        #app .rung {
+          font-size: 11px;
+          min-width: 44px;
+        }
+        #app .rung:after {
+          width: calc(100% - 31px);
+        }
+        #app .welcome .brand {
+          font-size: 16px;
+        }
+        #app .sitting .horizon {
+          width: 60%;
+        }
+        #app .sitting {
+          padding-inline: 10px;
+        }
+        .sittingInfo {
+          font-size: 12px;
+        }
+      }
+      @media (min-width: 610px) {
+        #app .homeBody {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          column-gap: 22px;
+          align-items: start;
+        }
+        #app .homeBody .readCard {
+          grid-column: 1;
+          grid-row: 1/4;
+        }
+        #app .homeBody .adTitle {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        #app .homeBody .sittings {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        #app .homeBody .quick {
+          grid-column: 2;
+          grid-row: 3;
+        }
+        #app .homeBody > .panel.list {
+          grid-column: 1/-1;
+        }
+        #app .homeExtras {
+          grid-column: 1/-1;
+        }
+      }
+
+      /* Android owns the full available window, including split-screen layouts. */
+      #world {
+        height: 100vh;
+        height: 100dvh;
+      }
+
+      #world #app {
+        height: 100%;
+        width: 100%;
+        max-width: none;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+      }
+      @media (min-width: 600px) {
+        #app #mainScroll > :not(.hero),
+        #app .reader .bar,
+        #app .reader .foot,
+        #app .nav,
+        #app .remembrance > .bar,
+        #app .remembrance > .foot,
+        #app .sheet {
+          width: 100%;
+          max-width: 860px;
+          margin-inline: auto;
+        }
+        #app .hero.welcome {
+          padding-inline: max(var(--unit), calc((100% - 820px) / 2));
+        }
+        #app .pad:not(.homeBody):not(.dailyAd),
+        #app .head:not(.spread),
+        #app #mainScroll > .ql {
+          max-width: 690px;
+          margin-inline: auto;
+        }
+        #app .hero .art {
+          left: auto;
+          right: 0;
+          width: min(710px, 100%);
+        }
+        #app .hero {
+          background: #093a34;
+        }
+        #app .nav {
+          align-self: center;
+        }
+        #app .adhkarRows {
+          max-width: 670px;
+          margin: auto;
+        }
+      }
+      .complete .undoReading {
+        display: flex;
+        margin: 10px auto 0;
+        color: var(--muted);
+      }
+      #app .complete {
+        margin: 0;
+        padding-top: 6vh;
+        max-width: 520px;
+        margin-inline: auto;
+      }
+      #app .complete h2 {
+        font-size: 32px;
+      }
+      #app .complete .eyebrow {
+        margin-top: 25px;
+      }
+
+      #app .welcome .art {
+        left: auto;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        height: 100%;
+      }
+      #app .welcome .top {
+        align-items: center;
+      }
+      #app .welcome .brand {
+        font-size: 19px;
+      }
+      #app .welcome .heroText {
+        max-width: 51%;
+      }
+      #app .welcome .heroText h1 {
+        font-size: clamp(29px, 8vw, 38px);
+      }
+      #app .welcome .heroText .time {
+        gap: 7px;
+        font-size: 14px;
+      }
+      #app .welcome .heroText .eyebrow {
+        font-size: 11px;
+      }
+      #app .welcome .hbell {
+        background: #082e2cde;
+      }
+      #app .welcome .timeTo {
+        padding-left: 7px;
+      }
+      #app .welcome .heroText[aria-label='Open Hijri calendar'] {
+        max-width: 52%;
+      }
+      #app .welcome .heroText[aria-label='Open Hijri calendar'] h1 {
+        font-size: clamp(27px, 7.65vw, 35px);
+      }
+      @media (max-width: 380px) {
+        #app .welcome .brand {
+          font-size: 16px;
+        }
+        #app .welcome .brand svg {
+          width: 24px;
+        }
+        #app .welcome .heroText .time {
+          font-size: 13px;
+        }
+        #app .welcome .heroText .eyebrow {
+          font-size: 10.5px;
+        }
+      }
+      @media (min-width: 515px) {
+        #app .welcome .art {
+          width: 470px;
+          height: 255px;
+        }
+        #app .welcome.phase0 {
+          background: #0c433e;
+        }
+        #app .welcome.phase1 {
+          background: #0b4743;
+        }
+        #app .welcome.phase2 {
+          background: #104b42;
+        }
+        #app .welcome.phase3 {
+          background: #103e3d;
+        }
+        #app .welcome.phase4 {
+          background: #0b3737;
+        }
+      }
+
+      /* Active prayer, free-reading places and page completion */
+      #app .timesList .salahTimeRow {
+        min-height: 62px;
+        gap: 12px;
+      }
+      #app .timesList .currentTime .glyph {
+        background: #f6e7c6;
+        color: #704618;
+      }
+      #app .timesList .currentTime .salahTime {
+        font-weight: 700;
+      }
+      #app .timesList .currentTime .fine {
+        color: var(--bronze);
+      }
+      .salahTime {
+        font-variant-numeric: tabular-nums;
+      }
+      .freeHead .placeLink {
+        display: flex;
+        margin-left: auto;
+        justify-content: flex-end;
+        font-size: 14px;
+        min-height: 44px;
+      }
+      #app .complete {
+        padding: clamp(28px, 8vh, 78px) max(22px, var(--unit)) 28px;
+      }
+      #app .complete .seal {
+        width: 104px;
+        height: 104px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        margin: 0 auto;
+      }
+      #app .seal > svg {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        color: var(--bronze);
+        opacity: 0.33;
+      }
+      #app .seal .glyph {
+        margin: 0;
+        position: relative;
+        background: var(--base);
+        color: #fff;
+        width: 66px;
+        height: 66px;
+      }
+      #app .seal .glyph svg {
+        stroke-width: 2.4;
+        width: 32px;
+        height: 32px;
+      }
+      #app .complete .eyebrow {
+        margin-top: 18px;
+      }
+      #app .complete h2 {
+        margin-block: 10px 9px;
+        letter-spacing: -0.65px;
+      }
+      #app .complete .muted {
+        max-width: 315px;
+        margin-bottom: 24px;
+        font-size: 15px;
+      }
+      #app .dayComplete {
+        padding: 17px 16px 19px;
+        margin-bottom: 22px;
+        text-align: left;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 21px;
+      }
+      .dayComplete .spread {
+        font-size: 14px;
+        margin-bottom: 13px;
+      }
+      .dayComplete span {
+        color: var(--muted);
+      }
+      .readSegments {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        text-align: center;
+      }
+      .readSegments span {
+        font-size: 12px;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      .readSegments i {
+        display: block;
+        height: 6px;
+        border-radius: 6px;
+        background: var(--border);
+        margin-bottom: 9px;
+      }
+      .readSegments .filled i {
+        background: var(--active);
+      }
+      .readSegments .filled {
+        color: var(--active);
+        font-weight: 700;
+      }
+      #app .readSegments .i {
+        width: 13px;
+        height: 13px;
+        stroke-width: 2.4;
+        vertical-align: -2px;
+        margin-left: 2px;
+      }
+      #app .complete .secondary svg {
+        width: 20px;
+        height: 20px;
+      }
+      #app .complete .toAdhkar {
+        margin-top: 12px;
+      }
+      #app .complete .undoReading {
+        margin-top: 2px;
+        font-size: 14px;
+      }
+      @media (max-width: 375px) {
+        #app .dayComplete {
+          padding-inline: 10px;
+        }
+        .readSegments {
+          gap: 4px;
+        }
+        #app .readSegments .i {
+          display: none;
+        }
+      }
+      @media (max-height: 700px) {
+        #app .complete {
+          padding-top: 23px;
+        }
+        #app .complete .seal {
+          width: 78px;
+          height: 78px;
+        }
+        #app .seal .glyph {
+          width: 51px;
+          height: 51px;
+        }
+        #app .complete .eyebrow {
+          margin-top: 10px;
+        }
+        #app .complete .muted,
+        #app .dayComplete {
+          margin-bottom: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="world">
+      <main id="app" aria-label="Spiritual Companion">
+        <section id="screen"></section>
+        <div id="floatingAudio"></div>
+        <div id="modal" hidden></div>
+        <div id="banner" role="status" hidden></div>
+      </main>
+    </div>
+    <script src="art.js"></script>
+    <script src="content.js"></script>
+    <script src="dates.js"></script>
+    <script src="library.js"></script>
+    <script src="tools.js"></script>
+    <script src="meanings.js"></script>
+    <script src="adhkar.js"></script>
+    <script src="mushaf.js"></script>
+    <script src="reader.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
