@@ -1,0 +1,8 @@
+<resources>
+  <color name="launcher_base">#0B493D</color>
+  <string name="quick_daily">My next page</string>
+  <string name="quick_morning">Morning Adhkar</string>
+  <string name="quick_evening">Evening Adhkar</string>
+  <string name="quick_friday">Al-Kahf</string>
+  <string name="widget_description">Open your next Quran page, morning Adhkar or evening Adhkar.</string>
+</resources>

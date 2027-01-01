@@ -1,4 +1,15 @@
-# Spiritual Companion App - README
+# Spiritual Companion
+
+**[Android 2.0.0](android/companion/README.md)** is the current Android application. It supports one Quran page after each salah, independent reading places for other surahs, 22 morning and 19 evening Adhkar, per-prayer reminders, offline text and an optional verified Madinah print.
+
+[Update from SC Daily](android/companion/README.md#updating-from-sc-daily) · [Build the Android module](android/companion/README.md#build-from-a-full-checkout) · [Release checks](android/companion/VERIFICATION.md) · [Adhkar sources](android/companion/ADHKAR.md)
+
+The original Flutter project remains below and supplies the content for the Android module. Use the Android module's build instructions for 2.0.0. The signed APK, private signing materials, printed page archive and personal progress stay outside this repository.
+
+---
+
+# Original Flutter application
+
 
 A comprehensive Muslim spiritual companion app built with Flutter, featuring prayer times, Quran reading, Islamic calendar, and more.
 
