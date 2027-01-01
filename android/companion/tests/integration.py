@@ -163,6 +163,15 @@ def check_upgrade_experience():
         "num===294&&s.page===5&&s.places[36]===441",
         "Returning to Al-Kahf leaves both other readings alone",
     )
+    click("leave surah:111 turn:604")
+    p.wait_for_selector("#frame[data-fit] #folio")
+    check(
+        "num===604&&chapterFocus===0&&s.places[111]===603&&s.page===5",
+        "Turning past Al-Masad preserves its last real page",
+    )
+    click("leave surah:111")
+    p.wait_for_selector("#frame[data-fit] #folio")
+    check("num===603&&chapterFocus===111", "Al-Masad reopens on page 603")
     click("leave today settings readSettings pageFit:lines dismiss today")
     ev("openWorship('daily')")
     p.wait_for_selector("#frame[data-fit] #folio")

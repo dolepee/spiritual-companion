@@ -14,6 +14,7 @@ import org.json.*;
 final class NativeBook {
   final NativeCompanion ui;
   final JSONArray chapters;
+  final PageSurahs pageSurahs;
   final JSONObject index;
   JSONObject meanings, arabic, tafsir;
   int mode = -1, p = 0, chapter;
@@ -25,6 +26,9 @@ final class NativeBook {
     try (BufferedReader reader = ui.asset("content.js")) {
       chapters = new JSONArray(value(reader.readLine()));
       index = new JSONObject(value(reader.readLine()));
+    }
+    try (BufferedReader reader = ui.asset("page-surahs.json")) {
+      pageSurahs = new PageSurahs(reader.readLine());
     }
   }
 
@@ -153,7 +157,7 @@ final class NativeBook {
 
   void surah(int n) {
     int saved = ui.state.optJSONObject("places").optInt("" + n, 0);
-    if (saved > 0 && saved != start(n)) {
+    if (saved != start(n) && pageSurahs.focus(saved, n) != 0) {
       ui.choose(
           name(n),
           new String[] {"Resume on page " + saved, "Begin on page " + start(n)},
@@ -163,7 +167,7 @@ final class NativeBook {
 
   void free(int number, int c) {
     if (number < 1 || number > 604) return;
-    if (c > 0 && (number < start(c) || (c < 114 && number > start(c + 1)))) c = 0;
+    c = pageSurahs.focus(number, c);
     if (!ui.act("browse", "page", number, "chapter", c)) return;
     chapter = c;
     p = number;
@@ -208,6 +212,7 @@ final class NativeBook {
   void reader() {
     final int number = p;
     final int readerMode = mode;
+    final int focusSurah = readerMode == 2 ? chapter : 0;
     String line =
         mode == 0
             ? (ui.configured() ? "After " + Times.NAMES[ui.state.optInt("index")] : "After salah")
@@ -330,6 +335,7 @@ final class NativeBook {
                   for (int i = 0; i < verses.length(); i++) {
                     JSONArray item = verses.optJSONArray(i);
                     String ref = item.optString(0);
+                    if (focusSurah != 0 && !ref.startsWith(focusSurah + ":")) continue;
                     ui.eyebrow(body, ref);
                     ui.arabic(body, arabic.optString(ref));
                     ui.disclosure(

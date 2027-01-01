@@ -9,11 +9,11 @@ The release is an in-place update of SC Daily 1.1.1 for Android. The checkout co
 | Application ID | `dev.dolepee.spiritualcompanion` |
 | Previous → current version | 1.1.1 (111) → 2.0.0 (200) |
 | New launcher label | Spiritual Companion |
-| Signed file | 2,543,651 bytes |
-| Signed file SHA-256 | `bd326d2cba36e02298718cf3e4df956b8aa81bf0e86e5d821a5967f2cb0f0956` |
+| Signed file | 2,543,720 bytes |
+| Signed file SHA-256 | `ad2fef6a7f1644e61cccff7b0387e7d6036c2a114d9a356230d04edb6b75aa29` |
 | Public certificate SHA-256 | `fc7fe94f61757b73acbd21d24d3a22a7d2d935228138630735e5e1893ea8af44` |
 
-The Android tools verified the signature, alignment, package, version and launcher. The release uses the previous Daily certificate. A clean unsigned build from the staged source matched every one of the 56 runtime entries in the signed APK by SHA-256, including DEX, manifest, resources, fonts, offline texts and interface files. ZIP metadata and signatures can vary between builds.
+The Android tools verified the signature, alignment, package, version and launcher. The release uses the previous Daily certificate. A clean unsigned build from the staged source matched every one of the 57 runtime entries in the signed APK by SHA-256, including DEX, manifest, resources, fonts, offline texts and interface files. ZIP metadata and signatures can vary between builds.
 
 ## Automated checks
 
@@ -21,8 +21,8 @@ The Android tools verified the signature, alignment, package, version and launch
 | --- | --- |
 | Upgrading | The 1.1.1 Java code created disposable databases. The new code reopened each in a separate process. All 32 snapshot fields agreed, allowing only the new default where a font was unset. Explicit Amiri and Noto Naskh choices persisted. |
 | Prayer and reading | Missing Fajr kept the same page for Dhuhr. Five separate confirmations advanced five pages. Duplicate taps, stale requests, restart, travel, midnight, manual assignments and page 604 were checked. Confirming and reversing a personal or after-salah reading restored the journal. |
-| Free reading | Al-Kahf, Yaseen and the daily reading kept independent places. A personal reading from the main place advanced only after confirmation. Bookmarks, notes, verse search and history survived navigation. |
-| Adhkar | All stored fields in 22 morning and 19 evening entries matched the original project. The interface displayed every Arabic entry, transcription, meaning and reference. Repetition, undo, separate periods, day change and restart were exercised. |
+| Free reading | Al-Kahf, Yaseen and the daily reading kept independent places. A personal reading from the main place advanced only after confirmation. Bookmarks, notes, verse search and history survived navigation. The native membership lookup agreed with the ayah references for all 68,856 page and surah combinations, preserving all 54 shared pages. |
+| Adhkar | Both bundled Arabic typefaces cover the characters used in the Quran and Adhkar. All stored fields in 22 morning and 19 evening entries matched the original project. The interface displayed every Arabic entry, transcription, meaning and reference. Repetition, undo, separate periods, day change and restart were exercised. |
 | Quran content | 114 surahs, 30 juz, 604 ranges, 54 multi-surah pages and 6,236 ordered ayahs matched the original data. Arabic, translation and tafsir were present for each ayah. |
 | Local print | Both the installed archive and file-picker paths imported a verified 604-page fixture. Removing the source still left every page readable. Damaged and missing pages were repaired without replacing intact copies. |
 | Packaged interface | Offline Chromium served the scripts and fonts from the signed APK using the application resource rules. Every local page passed size and SHA-256 checks and decoded at the indexed dimensions. No external resource requests were made in this flow. |

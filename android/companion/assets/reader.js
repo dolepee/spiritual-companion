@@ -138,7 +138,7 @@ function chapterPlaces() {
         'resumeChapter:' + i,
         'book',
         title,
-        'Page ' + p + (i === s.places.chapter ? ' · Last opened' : ''),
+        'Page ' + p + (i === s.places.chapter && p === s.places.page ? ' · Last opened' : ''),
       );
     })
     .join('');
@@ -154,7 +154,7 @@ function chapterPlaces() {
 }
 function freePanel() {
   const p = s.places.page,
-    c = s.places.chapter;
+    c = hasChapter(p, s.places.chapter) ? s.places.chapter : 0;
   const name = c ? chapters[c - 1][0] : p ? info[p][0] : '';
   const freely = p
     ? btn(

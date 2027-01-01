@@ -36,6 +36,11 @@ pages = {
     for p in idx
 }
 assert [k for p in pages.values() for k in p] == list(arabic)
+# The native reader needs actual membership without parsing the entire
+# translation on the UI thread. Surahs can share a page at either end.
+assert [row["page"] for row in idx] == list(range(1, 605))
+membership = [[segment["surah"] for segment in row["segments"]] for row in idx]
+(assets / "page-surahs.json").write_text(js(membership) + "\n", encoding="utf8")
 en = {p: [[k, english[k]] for k in verses] for p, verses in pages.items()}
 (assets / "meanings.js").write_text("const meanings=" + js(en) + ";\n", encoding="utf8")
 (assets / "study.js").write_text(

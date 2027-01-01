@@ -20,6 +20,7 @@ __pycache__/
 /assets/meanings.js
 /assets/study.js
 /assets/printed.idx
+/assets/page-surahs.json
 /verification/
 *.db
 *.db-*

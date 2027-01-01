@@ -492,7 +492,7 @@ function readCard(home) {
 function today() {
   const friday = new Date(Date.now()).getDay() === 5;
   const last = s.places.page,
-    chapter = s.places.chapter;
+    chapter = hasChapter(last, s.places.chapter) ? s.places.chapter : 0;
   const heading = chapter ? chapters[chapter - 1][0] : last ? info[last][0] : '';
   const free = last
     ? cell('freeLast', 'book', 'Continue ' + html(heading), 'Free reading · Page ' + last)

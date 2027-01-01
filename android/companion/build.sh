@@ -27,7 +27,7 @@ from pathlib import Path
 import sys,zipfile,json,hashlib
 w=Path(sys.argv[1])
 assert len(Path('assets/printed.idx').read_text().splitlines())==604
-assert all((Path('assets')/f).is_file() for f in ('index.html','content.js','meanings.js','study.js','arabic.ttf','amiri.ttf','mushaf.js','art.js'))
+assert all((Path('assets')/f).is_file() for f in ('index.html','content.js','meanings.js','study.js','arabic.ttf','amiri.ttf','mushaf.js','art.js','page-surahs.json'))
 with zipfile.ZipFile(w/'base.apk','a') as z:
  z.write(w/'classes.dex','classes.dex',compress_type=zipfile.ZIP_DEFLATED)
  for p in sorted(Path('assets').glob('*')):

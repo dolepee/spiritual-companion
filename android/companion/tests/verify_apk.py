@@ -49,6 +49,11 @@ with zipfile.ZipFile(apk) as z:
     study = z.read("assets/study.js").decode()
     arabic = val(study, "uthmani")
     notes = val(study, "tafsir")
+    membership = json.loads(z.read("assets/page-surahs.json"))
+    assert membership == [
+        list(dict.fromkeys(int(ref.split(":")[0]) for ref, _ in english[str(page)]))
+        for page in range(1, 605)
+    ]
     refs = [ref for p in english.values() for ref, en in p]
     assert len(english) == 604 and len(refs) == len(arabic) == len(notes) == 6236
     assert list(arabic) == refs and set(arabic) == set(notes)
